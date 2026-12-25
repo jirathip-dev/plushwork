@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "allowImportingTsExtensions": false,
+    "rewriteRelativeImportExtensions": true,
+    "noEmit": false,
+    "rootDir": ".",
+    "outDir": "_site"
+  },
+  "include": ["site/**/client.ts", "demos/**/client.ts"]
+}

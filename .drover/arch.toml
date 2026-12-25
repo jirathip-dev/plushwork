@@ -1,2 +1,66 @@
+shared = [".drover/arch.toml", "package.json"]
+collect = [
+    { dir = "demos", glob = "*/demo.ts" },
+    { dir = "demos/sewing-table/toys", glob = "*/toy.json" },
+    { dir = "demos/sewing-table/outfits", glob = "*/outfit.json" },
+    { dir = "site/pages", glob = "*/page.ts" },
+    { dir = ".gatekeeper/gates", glob = "*.toml" },
+]
+
 [comments]
 policy = "strict"
+
+[[size]]
+paths = ["site/**/*.ts", "demos/**/*.ts", "tests/**/*.ts", "site/**/*.css", "demos/**/*.css"]
+max_file_lines = 400
+
+[[size]]
+paths = [".drover/arch.toml", "package.json"]
+max_file_lines = 120
+
+[[layer]]
+name = "kit"
+paths = ["site/kit/**"]
+may_use = []
+
+[[layer]]
+name = "facts"
+paths = ["site/facts/**"]
+may_use = []
+
+[[layer]]
+name = "shell"
+paths = ["site/shell/**"]
+may_use = ["kit", "facts"]
+
+[[layer]]
+name = "demos"
+paths = ["demos/**"]
+may_use = ["kit", "facts"]
+
+[[layer]]
+name = "pages"
+paths = ["site/pages/**"]
+may_use = ["kit", "facts"]
+
+[[layer]]
+name = "build"
+paths = ["site/build/**"]
+may_use = ["kit", "shell"]
+
+[[ban]]
+pattern = "node:"
+paths = ["site/**/*.ts", "demos/**/*.ts"]
+except = ["site/build/**", "site/kit/facts.ts", "demos/*/refresh.ts"]
+reason = "Pages and demos describe themselves. Only the kit and the build touch files."
+
+[[ban]]
+pattern = "https://"
+paths = ["site/**/*.ts", "demos/**/*.ts"]
+except = ["site/facts/**"]
+reason = "Addresses live in site/facts, so a renamed or moved project changes in one place."
+
+[[ban]]
+pattern = "fetch("
+paths = ["site/**/*.ts", "demos/**/*.ts"]
+reason = "The site has no server and calls nobody. Decide with the owner before a page starts to."

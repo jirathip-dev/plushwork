@@ -1,7 +1,14 @@
-packs = ["core"]
+packs = ["core", "ts"]
 integration = "staging"
 
 [cache]
+
+[ts]
+projects = ["."]
+install = "npm ci --no-audit --no-fund"
+
+[docs]
+watch = [".gatekeeper/config.toml", "package.json"]
 
 [off]
 "core/actionlint" = "This repo has no GitHub Actions workflows yet."
