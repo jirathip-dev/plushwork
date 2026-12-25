@@ -1,0 +1,10 @@
+{
+  "order": 40,
+  "name": "Coat",
+  "words": "in a warm coat with a round shield",
+  "cloth": "#6a222a",
+  "deep": "#4a151c",
+  "trim": "#ecdfc6",
+  "swatch": "#8a3038",
+  "edge": "#ecdfc6"
+}

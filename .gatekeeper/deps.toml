@@ -1,1 +1,6 @@
 growth = 10
+
+[npm]
+"@types/node" = "types of the Node calls the page builder and its tests make"
+typescript = "checks the types and turns the browser code into plain JavaScript"
+wrangler = "puts the built site on Cloudflare Pages"

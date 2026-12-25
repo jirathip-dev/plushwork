@@ -1,0 +1,5 @@
+{
+  "entry": ["site/build/main.ts", "site/pages/*/page.ts", "demos/*/demo.ts", "demos/*/refresh.ts", "{site,demos}/**/client.ts", "tests/*.test.ts"],
+  "ignoreBinaries": ["sips"],
+  "project": ["{site,demos,tests}/**/*.ts"]
+}

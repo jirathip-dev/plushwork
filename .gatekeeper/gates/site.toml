@@ -1,0 +1,6 @@
+about = "builds the site and runs its tests over the source and the built pages"
+fix = "fix the build error or failing test the log names; run it alone with npm test"
+run = "npm test"
+budget_secs = 90
+setup = ["node"]
+paths = ["site/**", "demos/**", "tests/**", "package.json", "package-lock.json", "tsconfig.json", "tsconfig.browser.json", ".gatekeeper/gates/site.toml"]
