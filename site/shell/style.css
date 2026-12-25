@@ -9,6 +9,7 @@
   --mono:"Martian Mono",ui-monospace,Menlo,monospace;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--cloth);color:var(--paper);font:400 1.0625rem/1.55 var(--body);transition:background-color .5s}
 .wrap{max-width:1180px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
 .gap{padding-top:84px}
@@ -18,9 +19,9 @@ a{color:inherit;text-underline-offset:.2em}
 .top nav{display:flex;flex-wrap:wrap;gap:4px 20px}
 .brand{font:400 1.35rem/1 var(--display);text-decoration:none}
 h1,h2{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0;line-height:1}
-h1{font-size:clamp(2.9rem,9vw,6.4rem);letter-spacing:-.01em;color:var(--trim);transition:color .5s}
+h1{font-size:clamp(2.7rem,7.4vw,5.2rem);letter-spacing:-.01em;color:var(--trim);transition:color .5s}
 h2{font-size:clamp(1.9rem,4.4vw,3rem)}
-.intro{display:grid;grid-template-columns:1.35fr 1fr;gap:16px 40px;align-items:end;padding-block:34px 28px}
+.intro{display:grid;grid-template-columns:1.9fr 1fr;gap:16px 40px;align-items:end;padding-block:28px 24px}
 .intro p{margin:0;max-width:40ch;font-size:1.15rem}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 button{font:600 1rem/1.2 var(--body);color:var(--paper);background:var(--deep);border:2px solid transparent;border-radius:14px;padding:6px 14px;min-height:44px;display:inline-flex;gap:10px;align-items:center;cursor:pointer;transition:background-color .5s,border-color .2s}
@@ -29,7 +30,7 @@ button[aria-pressed=true]{border-color:var(--trim);border-style:dashed}
 .panel{background:var(--deep);border-radius:20px;padding:14px;transition:background-color .5s;min-width:0}
 .panel button{background:var(--cloth)}
 pre{margin:0;font:400 .8rem/1.7 var(--mono);overflow:auto;max-height:430px;padding:8px 10px;tab-size:4}
-.wide{display:block;width:100%;max-width:1180px;height:auto;margin:0 auto;aspect-ratio:1500/640;object-fit:cover;object-position:50% 34%;mask:linear-gradient(90deg,#0000,#000 6%,#000 94%,#0000),linear-gradient(#0000,#000 5%,#000 88%,#0000);mask-composite:intersect}
+.wide{display:block;width:100%;max-width:1180px;height:auto;margin:0 auto;aspect-ratio:1500/810;object-fit:cover;object-position:50% 80%;mask:linear-gradient(90deg,#0000,#000 6%,#000 94%,#0000),linear-gradient(#0000,#000 5%,#000 88%,#0000);mask-composite:intersect}
 .lit{background:var(--backdrop);color:var(--ink)}
 .cols{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:24px 44px}
 .cols p{margin:0;max-width:38ch}

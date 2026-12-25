@@ -9,6 +9,12 @@ test("only site/facts knows what the engine's repo and crates are called", () =>
   assert.deepEqual(named, ["site/facts/projects.ts"]);
 });
 
+test("Rust code names the engine once, apart from patterns shown as Plush has them", () => {
+  const rust = globSync("demos/**/*.{rs,toml}").filter((file) => !file.endsWith("/pattern.rs"));
+  const named = rust.filter((file) => /loom/i.test(readFileSync(file, "utf8")));
+  assert.deepEqual(named.toSorted(), globSync("demos/*/live/src/lib.rs").toSorted());
+});
+
 test("a demo uses its own folder and the site's kit and facts, never another demo", () => {
   const wrong: string[] = [];
   for (const file of files.filter((one) => one.startsWith("demos/") && one.endsWith(".ts"))) {

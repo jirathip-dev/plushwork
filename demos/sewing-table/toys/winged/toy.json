@@ -1,5 +1,7 @@
 {
-  "order": 50,
-  "name": "Velvet bird",
-  "trim": "#3f8cad"
+  "order": 70,
+  "name": "Bird",
+  "trim": "#3f8cad",
+  "fabric": "velvet",
+  "colour": "#3f6f8c"
 }

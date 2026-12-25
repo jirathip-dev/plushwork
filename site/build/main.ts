@@ -1,5 +1,6 @@
-import { cpSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { type Sheet, frame } from "../shell/frame.ts";
+import { folders } from "../kit/facts.ts";
 import { ROOT, brings, demos, pages, sorted } from "./collect.ts";
 
 const OUT = new URL("_site/", ROOT);
@@ -17,8 +18,13 @@ function write(file: string, sheet: Omit<Sheet, "styles" | "scripts">, folders: 
 rmSync(OUT, { recursive: true, force: true });
 cpSync(new URL("site/public/", ROOT), OUT, { recursive: true });
 for (const dir of ["site/shell/", "site/pages/", "demos/"]) {
-  const filter = (from: string) => statSync(from).isDirectory() || SERVED.test(from);
+  const filter = (from: string) => (statSync(from).isDirectory() ? !from.endsWith("/live") : SERVED.test(from));
   cpSync(new URL(dir, ROOT), new URL(dir, OUT), { recursive: true, filter });
+}
+
+const LIVE = new URL("target/live/", ROOT);
+if (existsSync(LIVE)) {
+  for (const id of folders(LIVE)) cpSync(new URL(`${id}/`, LIVE), new URL(`demos/${id}/live/`, OUT), { recursive: true });
 }
 
 const { front, others } = sorted(await demos());

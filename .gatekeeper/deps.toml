@@ -4,3 +4,12 @@ growth = 10
 "@types/node" = "types of the Node calls the page builder and its tests make"
 typescript = "checks the types and turns the browser code into plain JavaScript"
 wrangler = "puts the built site on Cloudflare Pages"
+
+[cargo]
+engine-app = "live demos: the frame loop, input and the browser's canvas"
+engine-procgen = "live demos: meshes of the island's rocks and trees, baked from shapes"
+engine-render = "live demos: draws the scene through WebGPU"
+plush-pose = "live demos: poses and moves of the characters"
+plush-sewn = "live demos: sews the characters the page shows"
+plushspec = "live demos: the rig those poses move"
+wasm-bindgen = "live demos: lets the page call the demo. Its command must be the same version"

@@ -21,7 +21,7 @@ export const page: Page = {
   showsFront: false,
   body: () => html`<div class="wrap intro">
 <h1>${engine.name}</h1>
-<p>The 3D engine behind the toys. Written in Rust, it runs a whole game without a window and draws cloth, yarn and fur.</p>
+<p>The 3D engine behind the characters. Written in Rust, it runs a whole game without a window and draws cloth, yarn and fur.</p>
 </div>
 <img class="wide" src="/site/shell/toys.jpg" alt="Twelve toys sewn by ${plush.name}, standing together in soft light" width="1500" height="900">
 <section class="wrap cols points">

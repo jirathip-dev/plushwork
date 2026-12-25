@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { VIEWS, isView, picture } from "../demos/sewing-table/look.ts";
-import { outfits, toys } from "../demos/sewing-table/stock.ts";
+import { FIRST, VIEWS, isView, picture, poster } from "../demos/sewing-table/look.ts";
+import { fits, outfits, toys } from "../demos/sewing-table/stock.ts";
 
 const pages = globSync("_site/**/*.html").toSorted();
 
@@ -33,12 +33,22 @@ test("a page loads nothing from another site", () => {
 
 test("every toy has a picture in every outfit and view", () => {
   const worn = outfits();
-  for (const toy of toys(worn)) {
-    for (const outfit of worn) {
+  for (const toy of toys()) {
+    for (const outfit of worn.filter(({ id }) => fits(toy, id))) {
       for (const view of Object.keys(VIEWS).filter(isView)) {
         const address = `/demos/sewing-table/${picture({ toy: toy.id, outfit: outfit.id, view })}`;
         assert.ok(served(address), address);
       }
     }
   }
+});
+
+test("the picture shown while the island gets ready is served", () => {
+  assert.ok(served(`/demos/sewing-table/${poster(FIRST)}`));
+});
+
+test("nobody is shown undressed who should not be", () => {
+  const dressed = toys().filter(({ wears }) => wears);
+  assert.deepEqual(dressed.map(({ id }) => id), ["person"]);
+  for (const { id } of dressed) assert.ok(!served(`/demos/sewing-table/toys/${id}/bare/turn.jpg`), id);
 });

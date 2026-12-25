@@ -8,6 +8,6 @@ export const page: Page = {
   showsFront: false,
   body: () => html`<div class="wrap intro">
 <h1>Nothing sewn here</h1>
-<p>This page does not exist. <a href="/">Go to the toys</a>.</p>
+<p>This page does not exist. <a href="/">Go to the characters</a>.</p>
 </div>`,
 };

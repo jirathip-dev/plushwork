@@ -1,5 +1,7 @@
 {
-  "order": 40,
-  "name": "Felt frog",
-  "trim": "#6f9a4a"
+  "order": 60,
+  "name": "Frog",
+  "trim": "#6f9a4a",
+  "fabric": "felt",
+  "colour": "#6f9a4a"
 }

@@ -1,5 +1,7 @@
 {
-  "order": 30,
-  "name": "Knitted cub",
-  "trim": "#d98a3d"
+  "order": 10,
+  "name": "Cub",
+  "trim": "#d98a3d",
+  "fabric": "knit",
+  "colour": "#d98a3d"
 }

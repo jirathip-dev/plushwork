@@ -1,4 +1,4 @@
-packs = ["core", "ts"]
+packs = ["core", "ts", "rust"]
 integration = "staging"
 
 [cache]
@@ -7,8 +7,13 @@ integration = "staging"
 projects = ["."]
 install = "npm ci --no-audit --no-fund"
 
+[rust.exported]
+"demos/*/toys/*/pattern.rs" = "copied from Plush as it is there, for the page to show and the live demo to sew"
+"demos/*/outfits/*/pattern.rs" = "copied from Plush as it is there, for the page to show and the live demo to sew"
+"demos/*/live/src/**" = "the functions a demo's page calls, through wasm-bindgen"
+
 [docs]
-watch = [".gatekeeper/config.toml", "package.json"]
+watch = [".gatekeeper/config.toml", "package.json", "Cargo.toml"]
 
 [off]
 "core/actionlint" = "This repo has no GitHub Actions workflows yet."
