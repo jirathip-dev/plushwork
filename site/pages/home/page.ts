@@ -11,17 +11,17 @@ ${others.map(card)}</div></section>`;
 
 export const page: Page = {
   file: "index.html",
-  title: `${plush.name}: toys sewn from code`,
-  summary: "A short Rust pattern becomes a stuffed toy with fur, seams, clothes and a walk of its own. Pick one and dress it.",
+  title: `${plush.name}: characters sewn from code`,
+  summary: "A short Rust pattern becomes an animal, a person or a robot with a walk of its own. Pick one, dress it and walk it round an island.",
   showsFront: true,
   body: ({ front, others }) => html`<div class="wrap intro">
-<h1>Toys sewn from code</h1>
-<p>${plush.name} turns a short Rust pattern into a stuffed toy with fur, seams, clothes and a walk of its own. No modelling tool and no model files.</p>
+<h1>Characters sewn from code</h1>
+<p>${plush.name} turns a short Rust pattern into an animal, a person or a robot, with fabric, seams, clothes and a walk of its own. No modelling tool and no model files.</p>
 </div>
 ${front}
 ${more(others)}
 <section class="lit engine">
-<img class="wide" src="/site/shell/toys.jpg" alt="Twelve toys together: bears, rabbits, cubs, frogs, birds and hedgehogs in four outfits" width="1500" height="900" loading="lazy">
+<img class="wide" src="/site/shell/toys.jpg" alt="Sixteen characters together: people and robots in front, with bears, rabbits, cubs, frogs, birds and hedgehogs behind, all dressed" width="1500" height="900" loading="lazy">
 <div class="wrap cols">
 <div><h2>${engine.name} draws them</h2><p class="on"><a href="/loomwork/">About the engine</a></p></div>
 <p><b>Tested without a window</b>A game built on ${engine.name} runs its whole world headless. On one platform and build, the same seed and inputs give the same state hash.</p>

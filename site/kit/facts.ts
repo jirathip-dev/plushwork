@@ -9,6 +9,11 @@ export function folders(dir: URL): string[] {
     .toSorted();
 }
 
+export function files(dir: URL, ending: string): string[] {
+  const inside = readdirSync(dir).filter((name) => name.endsWith(ending));
+  return inside.map((name) => name.slice(0, -ending.length)).toSorted();
+}
+
 export function textIfAny(file: URL): string | undefined {
   return existsSync(file) ? readFileSync(file, "utf8") : undefined;
 }

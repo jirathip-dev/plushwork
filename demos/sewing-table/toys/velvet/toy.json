@@ -1,5 +1,7 @@
 {
-  "order": 20,
-  "name": "Velvet rabbit",
-  "trim": "#a9a4b4"
+  "order": 50,
+  "name": "Rabbit",
+  "trim": "#a9a4b4",
+  "fabric": "velvet",
+  "colour": "#a9a4b4"
 }

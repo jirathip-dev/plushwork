@@ -1,8 +1,9 @@
-shared = [".drover/arch.toml", "package.json"]
+shared = [".drover/arch.toml", "package.json", "Cargo.toml"]
 collect = [
     { dir = "demos", glob = "*/demo.ts" },
     { dir = "demos/sewing-table/toys", glob = "*/toy.json" },
     { dir = "demos/sewing-table/outfits", glob = "*/outfit.json" },
+    { dir = "demos/sewing-table/fabrics", glob = "*.json" },
     { dir = "site/pages", glob = "*/page.ts" },
     { dir = ".gatekeeper/gates", glob = "*.toml" },
 ]
@@ -11,11 +12,11 @@ collect = [
 policy = "strict"
 
 [[size]]
-paths = ["site/**/*.ts", "demos/**/*.ts", "tests/**/*.ts", "site/**/*.css", "demos/**/*.css"]
+paths = ["site/**/*.ts", "demos/**/*.ts", "tests/**/*.ts", "site/**/*.css", "demos/**/*.css", "demos/**/*.rs"]
 max_file_lines = 400
 
 [[size]]
-paths = [".drover/arch.toml", "package.json"]
+paths = [".drover/arch.toml", "package.json", "Cargo.toml"]
 max_file_lines = 120
 
 [[layer]]

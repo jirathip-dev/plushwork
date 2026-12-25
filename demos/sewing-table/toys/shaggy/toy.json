@@ -1,5 +1,7 @@
 {
-  "order": 10,
-  "name": "Shaggy bear",
-  "trim": "#c99a72"
+  "order": 40,
+  "name": "Bear",
+  "trim": "#c99a72",
+  "fabric": "shaggy",
+  "colour": "#765138"
 }

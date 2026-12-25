@@ -34,7 +34,7 @@ ${sheet.styles.map((href) => html`<link rel="stylesheet" href="${href}">\n`)}${s
 <main>
 ${sheet.body}
 </main>
-<footer class="wrap"><p>${plush.name} makes the toys and ${engine.name} draws them. Both are open source, experimental and without a stable release yet.</p></footer>
+<footer class="wrap"><p>${plush.name} makes the characters and ${engine.name} draws them. Both are open source, experimental and without a stable release yet.</p></footer>
 </body>
 </html>
 `;

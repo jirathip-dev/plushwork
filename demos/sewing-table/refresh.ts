@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { outfits, toys } from "./stock.ts";
+import { fits, outfits, toys } from "./stock.ts";
 
 const HERE = new URL("./", import.meta.url);
 const [checkout, drawn, log] = process.argv.slice(2);
@@ -39,15 +39,17 @@ for (const { id, pattern } of worn) {
   if (pattern !== undefined) copyFileSync(new URL(`outfits/${id}.rs`, sources), new URL(`outfits/${id}/pattern.rs`, HERE));
 }
 
-for (const { id } of toys(worn)) {
+for (const toy of toys()) {
+  const { id, wears } = toy;
   copyFileSync(new URL(`toys/${id}.rs`, sources), new URL(`toys/${id}/pattern.rs`, HERE));
-  redraw(`${id}-face`, `toys/${id}/face.jpg`);
+  redraw(wears ? `${id}-${wears}-face` : `${id}-face`, `toys/${id}/face.jpg`);
   const face = fileURLToPath(new URL(`toys/${id}/face.jpg`, HERE));
   const thumb = fileURLToPath(new URL(`toys/${id}/thumb.jpg`, HERE));
   sips("-c", "484", "484", "--cropOffset", "183", "20", face, "--out", thumb);
   sips("-Z", "96", thumb);
-  for (const outfit of worn) {
+  for (const outfit of worn.filter((one) => fits(toy, one.id))) {
     const at = `toys/${id}/${outfit.id}`;
+    mkdirSync(new URL(at, HERE), { recursive: true });
     redraw(`${id}-${outfit.id}`, `${at}/turn.jpg`);
     redraw(`${id}-${outfit.id}-moves`, `${at}/moves.jpg`);
     recount(outfit.id === "bare" ? id : `${id}-${outfit.id}`, `${at}/cost.json`);

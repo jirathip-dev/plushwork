@@ -1,7 +1,8 @@
 # Working here
 
 A static site. `site/build/main.ts` gathers the folders below, writes the pages into `_site`, and `tsc` turns each
-`client.ts` into plain JavaScript. No framework and no bundler. PRs go to `staging`.
+`client.ts` into plain JavaScript. No framework and no bundler. A demo that draws live also has a Rust crate, which
+`npm run live` builds for the browser. PRs go to `staging`.
 
 ## Where things go
 
@@ -13,7 +14,9 @@ A static site. `site/build/main.ts` gathers the folders below, writes the pages 
 | A page | a folder in `site/pages` whose `page.ts` exports `page` | `loomwork` |
 | A look or code for either | `style.css` or `client.ts` in the same folder. The build finds them | `sewing-table` |
 | A toy on the sewing table | a folder in `demos/sewing-table/toys` with a `toy.json`, then `npm run refresh` for the rest | `knitted` |
+| A fabric on the sewing table | a file in `demos/sewing-table/fabrics` named like the constant of `Fabric` in Plush | `velvet.json` |
 | An outfit | a folder in `demos/sewing-table/outfits` with an `outfit.json`, and one of the same name inside each toy | `gown` |
+| A live part for a demo | a crate in its `live` folder, named like the demo. The page finds it at `live/live.js` | `sewing-table` |
 | A file served as it is | `site/public/` | `icon.svg` |
 
 | Layer | Holds | May use |
@@ -31,6 +34,9 @@ What the fields of an entry mean (`site/kit/entry.ts`):
 - `showsFront` marks a page that shows that demo, and so needs its look and code.
 - `file` is what a page is written to, such as `index.html`.
 
+In a `toy.json`, `fabric` and `colour` are the ones its pattern uses, and `wears` names the outfit a character always has at
+least. The page then never offers or shows it undressed.
+
 A fact missing from a JSON file stops the build and names the file.
 
 ## The engine's name
@@ -39,8 +45,21 @@ Its public name is Loomwork. Its repo and crates are still called Loom. When the
 
 1. Change `code` in `site/facts/projects.ts`. Links, crate names and commands follow, and the note about the old name goes.
 2. Run `npm run refresh` with a Plush checkout that uses the new crate names, since the patterns shown import them.
-3. When Rust code arrives here, name the engine's crates once, in the root manifest, under names of our own such as
-   `engine-render = { package = "…" }`. Then only that file changes.
+3. Change the `package` names and addresses in the root `Cargo.toml`, the address in `deny.toml` and the first
+   line of `demos/sewing-table/live/src/lib.rs`. All other Rust code here uses names of our own, such as `engine-render`.
+
+## The live island
+
+`demos/sewing-table/live` sews the same `pattern.rs` files the page shows, so page and island cannot differ. `build.rs` lists
+the folders. The page calls the functions in `talk.rs` and `start.rs`, and `island.ts` is the only TypeScript that knows them.
+
+- `npm run live` needs the `wasm-bindgen` command at the version `Cargo.toml` pins, and `wasm-opt`. Set `LIVE_JOBS` to build
+  with fewer cores. Without it the site still builds, and the page keeps its pictures.
+- Plush and this repo must use the same revision of the engine, so move both pins together.
+- The page keeps its pictures if the browser has no WebGPU or the island stops, and asks first if a visitor wants less
+  motion or data.
+- `island.jpg` is shown while the island gets ready. After a change to how the island looks, take it again from the running
+  page at 1500 by 900.
 
 ## The sewing table's pictures
 
@@ -53,5 +72,6 @@ and leaves alone any picture the folder lacks. The picture of all the toys, `sit
 ## Testing
 
 - `npm test` checks the links, the pictures and the logic of the built site.
-- For a change to a `client.ts` or a look, also click through it in a browser at phone and desktop width.
+- `cargo test` checks how the characters walk, swim, fall and sit, and that each pattern can be sewn in each fabric.
+- For a change to a `client.ts`, a live part or a look, also click through it in a browser at phone and desktop width.
 - `./.gatekeeper/run check` before a PR.

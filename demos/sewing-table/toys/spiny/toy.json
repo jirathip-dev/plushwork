@@ -1,5 +1,7 @@
 {
-  "order": 60,
-  "name": "Corduroy hedgehog",
-  "trim": "#d8b58c"
+  "order": 80,
+  "name": "Hedgehog",
+  "trim": "#d8b58c",
+  "fabric": "corduroy",
+  "colour": "#d8b58c"
 }
