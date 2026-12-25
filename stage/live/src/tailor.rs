@@ -48,19 +48,18 @@ fn counted(sewn: &Sewn) -> Cost {
 }
 
 impl Tailor {
-    pub fn take(&mut self, order: &Order) {
+    pub(crate) fn take(&mut self, order: &Order) {
         if let Some((pattern, outfit)) = order.filled() {
             let baking = Baking::new(&pattern, &outfit);
             self.job = Some(Job { pattern, baking });
         }
     }
 
-    pub fn busy(&self) -> bool {
+    pub(crate) fn busy(&self) -> bool {
         self.job.is_some()
     }
 
-    /// Takes one step. True when that finished a toy, which is then the one worn.
-    pub fn stitch(&mut self, gpu: &mut Gpu) -> bool {
+    pub(crate) fn stitch(&mut self, gpu: &mut Gpu) -> bool {
         let Some(mut job) = self.job.take() else {
             return false;
         };

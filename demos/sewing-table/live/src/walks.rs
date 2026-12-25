@@ -1,11 +1,15 @@
-use super::*;
-use crate::island::things::FIRE;
+use engine_render::Vec2;
+use stage::land::{Land, WADE};
+use stage::play::{Act, Doing, Pace, Player, Wish, flat, outside, turned};
+
+use crate::island::ground::{Isle, height};
+use crate::island::things::{FIRE, SEAT_FACES};
 
 const DT: f32 = 1.0 / 60.0;
 const PACE: Pace = Pace { walk: 0.9, run: 1.9, float: 0.4 };
 
 fn started(at: Vec2) -> Player {
-    Player::new(at, 0.0)
+    Player::new(&Isle, at, 0.0)
 }
 
 fn run(player: &mut Player, wish: Wish, seconds: f32) -> Vec<Player> {
@@ -13,7 +17,7 @@ fn run(player: &mut Player, wish: Wish, seconds: f32) -> Vec<Player> {
     let mut time = 0.0;
     let mut wish = wish;
     while time < seconds {
-        player.step(&wish, PACE, DT);
+        player.step(&Isle, &wish, PACE, DT);
         (wish.goal, wish.act) = (None, None);
         seen.push(*player);
         time += DT;
@@ -33,11 +37,11 @@ fn sound(player: &Player) {
     let at = flat(player.at);
     assert!(player.at.is_finite() && player.facing.is_finite());
     assert!(player.at.y >= height(at) - 1e-3, "under the ground at {at}");
-    assert!(near(at), "far out at sea at {at}");
+    assert!(Isle.near(at), "far out at sea at {at}");
     assert!(player.at.y >= -PACE.float - 1e-3, "sunk at {at}");
     if !matches!(player.doing, Doing::Sit { .. }) {
-        for (middle, round) in solids() {
-            assert!(at.distance(middle) > round - 0.2, "inside a thing at {at}");
+        for (middle, round) in Isle.solids() {
+            assert!(at.distance(middle) > round + 0.1, "inside a thing at {at}");
         }
     }
 }
@@ -57,7 +61,7 @@ fn a_tap_behind_the_fire_is_reached_round_it() {
     let goal = FIRE * 2.0 - Vec2::new(0.2, 1.8);
     let mut player = started(Vec2::ZERO);
     run(&mut player, to(goal), 10.0).iter().for_each(sound);
-    assert!(flat(player.at).distance(outside(goal)) < 0.2, "{}", player.at);
+    assert!(flat(player.at).distance(outside(&Isle, goal)) < 0.2, "{}", player.at);
 }
 
 #[test]
@@ -93,7 +97,7 @@ fn a_swimmer_walks_out_on_the_beach_and_only_then_jumps_waves_or_sits() {
 fn swimming_straight_out_stops_at_the_limit() {
     for step in 0_u8..12 {
         let out = Vec2::from_angle(f32::from(step) * 0.52);
-        let mut player = started(kept(out * 20.0));
+        let mut player = started(Isle.kept(out * 20.0));
         let wish = Wish { stick: out, hurry: true, ..Wish::default() };
         run(&mut player, wish, 6.0).iter().for_each(sound);
         assert_eq!(player.doing, Doing::Swim);
@@ -102,7 +106,7 @@ fn swimming_straight_out_stops_at_the_limit() {
 
 #[test]
 fn a_fall_into_deep_water_ends_afloat_without_a_tumble() {
-    let mut player = started(kept(Vec2::new(0.0, 20.0)));
+    let mut player = started(Isle.kept(Vec2::new(0.0, 20.0)));
     player.at.y = 2.0;
     player.doing = Doing::Air { top: 2.0 };
     let seen = run(&mut player, Wish::default(), 2.0);
@@ -115,8 +119,7 @@ fn a_swimmer_changed_for_a_taller_one_that_can_stand_stands() {
     let mut player = started(Vec2::ZERO);
     let seen = run(&mut player, to(Vec2::new(1.0, 19.0)), 30.0);
     player = *seen.iter().find(|one| one.doing == Doing::Swim).unwrap();
-    player.goal = None;
-    player.step(&Wish::default(), Pace { float: 0.7, ..PACE }, DT);
+    player.step(&Isle, &Wish::default(), Pace { float: 0.7, ..PACE }, DT);
     assert_eq!(player.doing, Doing::Stand);
     assert!((player.at.y - height(flat(player.at))).abs() < 1e-3);
 }
@@ -152,13 +155,13 @@ fn a_jump_on_flat_ground_lands_on_its_feet() {
 fn sitting_near_the_log_uses_it_and_far_away_uses_the_ground() {
     let mut player = started(Vec2::ZERO);
     run(&mut player, does(Act::Sit), 9.0).iter().for_each(sound);
-    assert_eq!(player.doing, Doing::Sit { log: true }, "{}", player.at);
+    assert_eq!(player.doing, Doing::Sit { seat: true }, "{}", player.at);
     assert!(turned(player.facing, SEAT_FACES).abs() < 0.05);
     run(&mut player, does(Act::Sit), 0.1);
     assert_eq!(player.doing, Doing::Stand);
     let mut player = started(Vec2::new(-4.0, 3.0));
     run(&mut player, does(Act::Sit), 1.0);
-    assert_eq!(player.doing, Doing::Sit { log: false });
+    assert_eq!(player.doing, Doing::Sit { seat: false });
 }
 
 #[test]
@@ -168,7 +171,7 @@ fn walking_ends_a_seat_and_a_wave_ends_by_itself() {
     assert!(matches!(player.doing, Doing::Wave { .. }));
     run(&mut player, Wish::default(), 1.5);
     assert_eq!(player.doing, Doing::Stand);
-    player.doing = Doing::Sit { log: false };
+    player.doing = Doing::Sit { seat: false };
     run(&mut player, to(Vec2::new(1.0, 1.0)), 0.5);
     assert_eq!(player.doing, Doing::Stand);
 }

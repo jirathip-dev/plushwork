@@ -40,8 +40,9 @@ export function sorted(all: readonly Found<Demo>[]): { front: Found<Demo>; other
 
 export function brings(folder: string): { styles: string[]; scripts: string[] } {
   const has = (file: string) => existsSync(new URL(folder + file, ROOT));
+  const styles = has("style.css") ? [`/${folder}style.css`] : [];
   return {
-    styles: has("style.css") ? [`/${folder}style.css`] : [],
+    styles: has("live/") ? ["/stage/page/style.css", ...styles] : styles,
     scripts: has("client.ts") ? [`/${folder}client.js`] : [],
   };
 }

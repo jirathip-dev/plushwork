@@ -1,14 +1,11 @@
 use engine_app::Gpu;
-use engine_procgen::MeshData;
-use engine_render::{
-    Coat, CoatId, Emitter, Figure, Instance, Mat4, Material, MaterialId, MeshId, PointLight, Scene, Stylised,
-    Triplanar, Vec2, Vec3, Vertex, Water,
-};
-use plush_sewn::Fabric;
+use engine_render::{Coat, CoatId, Emitter, Instance, Mat4, MaterialId, MeshId, PointLight, Scene, Vec2, Vec3, Vertex};
+use stage::land::Land;
+use stage::props::{Props, byte, felt, furry, vertices, water};
+use stage::shapes::flower;
 
-use super::ground::{REACH, cover, height, normal};
-use super::shapes::{flower, leafy, mesh};
-use super::things::{FIRE, Kind, THINGS};
+use super::ground::{Isle, REACH, cover, height};
+use super::things::{FIRE, THINGS};
 
 const CELLS: u16 = 190;
 const AROUND: u16 = 96;
@@ -23,12 +20,6 @@ const ROCK: Vec3 = Vec3::new(0.24, 0.17, 0.12);
 const PETALS: [[f32; 4]; 4] =
     [[0.95, 0.92, 0.85, 1.0], [0.92, 0.55, 0.60, 1.0], [0.95, 0.75, 0.25, 1.0], [0.60, 0.55, 0.90, 1.0]];
 
-struct Group {
-    mesh: MeshId,
-    coat: Option<CoatId>,
-    at: Vec<Instance>,
-}
-
 /// The island on a device, ready to draw.
 pub struct Island {
     ground: MeshId,
@@ -36,25 +27,9 @@ pub struct Island {
     sea: MeshId,
     cloth: MaterialId,
     water: MaterialId,
-    groups: Vec<Group>,
+    props: Props,
     flowers: MeshId,
     bed: Vec<Instance>,
-}
-
-fn byte(share: f32) -> u8 {
-    let steps = (share.clamp(0.0, 1.0) * 255.0).round();
-    (0..=u8::MAX).find(|n| f32::from(*n) >= steps).unwrap_or(u8::MAX)
-}
-
-fn vertices(mesh: &MeshData) -> Vec<Vertex> {
-    let spots = mesh.at.iter().zip(&mesh.normal).zip(mesh.uv.iter().zip(&mesh.colour));
-    let spot = |((at, normal), (uv, colour)): ((&Vec3, &Vec3), (&Vec2, &[u8; 4]))| Vertex {
-        at: at.to_array(),
-        normal: normal.to_array(),
-        uv: uv.to_array(),
-        colour: *colour,
-    };
-    spots.map(spot).collect()
 }
 
 fn paint(at: Vec2) -> [u8; 4] {
@@ -79,7 +54,7 @@ fn land() -> (Vec<Vertex>, Vec<u32>, Vec<f32>) {
             grows.push(((grass - 0.35) * 1.6).clamp(0.0, 1.0));
             spots.push(Vertex {
                 at: [at.x, height(at), at.y],
-                normal: normal(at).to_array(),
+                normal: Isle.normal(at).to_array(),
                 uv: at.to_array(),
                 colour: paint(at),
             });
@@ -135,44 +110,9 @@ fn bed() -> Vec<Instance> {
     placed.collect()
 }
 
-fn group(gpu: &mut Gpu, kind: Kind) -> Group {
-    let mesh = mesh(kind);
-    let spots = vertices(&mesh);
-    let leaves: Vec<f32> = mesh.colour.iter().map(|colour| leafy(*colour)).collect();
-    let leaf = Coat { length: 0.085, width: 0.016, curl: 0.5, lean: 0.55, density: 1500.0, seed: 3 };
-    let green = matches!(kind, Kind::Pine | Kind::Bush);
-    let coat = green.then(|| gpu.coat(&leaf, &leaf.roots(&spots, &mesh.index, &leaves)));
-    let own = THINGS.iter().filter(|thing| thing.kind == kind);
-    let at = own.map(|thing| {
-        let sunk = if kind == Kind::Rock { 0.08 } else { 0.0 };
-        let place = Vec3::new(thing.at.x, height(thing.at) - sunk, thing.at.y);
-        let place = Mat4::from_translation(place) * Mat4::from_rotation_y(thing.turn);
-        let shade = 0.88 + 0.24 * (thing.turn * 0.37).fract();
-        Instance::new(place * Mat4::from_scale(Vec3::splat(thing.size)), [shade, shade, shade, 1.0])
-    });
-    Group { mesh: gpu.mesh(&spots, &mesh.index), coat, at: at.collect() }
-}
-
 impl Island {
     pub fn new(gpu: &mut Gpu) -> Self {
-        let felt = Fabric::FELT.relief();
-        let fibre = gpu.texture(&felt.rgba, felt.size);
-        let cloth = gpu.material(&Material {
-            colour: [1.0; 3],
-            sheen: [0.05; 3],
-            roughness: 0.92,
-            fuzz: 0.5,
-            fibre,
-            stylised: Stylised { wrap: Some(0.35), triplanar: Some(Triplanar { tiles: 1.6 }), ..Stylised::default() },
-        });
-        let water = gpu.water(&Water {
-            shallow: [0.16, 0.52, 0.50],
-            deep: [0.02, 0.13, 0.24],
-            foam: [0.92, 0.95, 0.94],
-            wave_scale: 1.5,
-            wave_speed: 0.55,
-            clarity: 0.6,
-        });
+        let cloth = felt(gpu);
         let blade = Coat { length: 0.11, width: 0.017, curl: 0.5, lean: 0.35, density: 680.0, seed: 11 };
         let (spots, corners, grows) = land();
         let grass = gpu.coat(&blade, &blade.roots(&spots, &corners, &grows));
@@ -183,47 +123,17 @@ impl Island {
             grass,
             sea: gpu.mesh(&swell, &joins),
             cloth,
-            water,
-            groups: [Kind::Pine, Kind::Bush, Kind::Rock, Kind::Log, Kind::Fire].map(|kind| group(gpu, kind)).into(),
+            water: water(gpu),
+            props: Props::new(gpu, cloth, &THINGS, height),
             flowers: gpu.mesh(&vertices(&petals), &petals.index),
             bed: bed(),
         }
     }
 
-    /// Froth where a body paddles, `strong` from 0 to 1.
-    pub fn splash(scene: &mut Scene, at: Vec3, strong: f32, time: f32) {
-        if strong < 0.02 {
-            return;
-        }
-        let froth = |share: f32| [0.92, 0.97, 0.97, share * strong];
-        scene.emitter(Emitter {
-            seed: 9,
-            at: Vec3::new(at.x, -0.26, at.z),
-            time,
-            count: 90,
-            life: 0.8,
-            scatter: 0.36,
-            velocity: Vec3::Y * 0.05,
-            spread: 0.10,
-            colour: [froth(0.0), froth(0.6), froth(0.0)],
-            size: [0.03, 0.06, 0.10],
-            lit: 1.0,
-            soft: 0.04,
-            ..Emitter::default()
-        });
-    }
-
     pub fn draw(&self, scene: &mut Scene, time: f32) {
         let still = Instance::new(Mat4::IDENTITY, [1.0; 4]);
-        let furry = |mesh, coat, at| Figure { mesh, material: self.cloth, at, palette: Vec::new(), coat: Some(coat) };
-        scene.figure(furry(self.ground, self.grass, still));
-        for group in &self.groups {
-            if let Some(coat) = group.coat {
-                group.at.iter().for_each(|at| scene.figure(furry(group.mesh, coat, *at)));
-            } else {
-                scene.draw(group.mesh, self.cloth, &group.at);
-            }
-        }
+        scene.figure(furry(self.ground, self.cloth, self.grass, still));
+        self.props.draw(scene);
         scene.draw(self.flowers, self.cloth, &self.bed);
         scene.draw(self.sea, self.water, &[still]);
         let hearth = Vec3::new(FIRE.x, height(FIRE) + 0.12, FIRE.y);

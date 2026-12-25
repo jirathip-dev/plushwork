@@ -2,16 +2,14 @@ use plush_pose::{Activity, Expression, Face, Idle, Look, Reaction, activity_pose
 use plush_sewn::toy::{airborne, seated, swimming};
 use plushspec::{PlushRigPose, blend};
 
-use crate::island::things::SEAT;
 use crate::play::{Doing, Pace, Player, tumbled, waved};
 use crate::tailor::Worn;
 
 const FLOAT: f32 = 0.62;
 const RAISED: [f32; 2] = [-158.0, 32.0];
 
-/// How much of each move shows now, each 0 to 1, so that one fades into the next.
 #[derive(Clone, Copy, Debug, Default)]
-pub struct Motion {
+pub(crate) struct Motion {
     walk: f32,
     run: f32,
     air: f32,
@@ -23,7 +21,7 @@ pub struct Motion {
     face: Face,
 }
 
-pub fn pace(worn: &Worn) -> Pace {
+pub(crate) fn pace(worn: &Worn) -> Pace {
     Pace { walk: worn.stride.step * 3.3, run: worn.stride.leap() * 3.5, float: worn.sewn.eye_height() * FLOAT }
 }
 
@@ -40,7 +38,7 @@ fn mood(player: &Player) -> Expression {
 }
 
 impl Motion {
-    pub fn step(&mut self, player: &Player, pace: Pace, dt: f32) {
+    pub(crate) fn step(&mut self, player: &Player, pace: Pace, high: f32, dt: f32) {
         let ease = |now: &mut f32, to: f32, rate: f32| *now += (to - *now) * (1.0 - (-rate * dt).exp());
         let is = |yes: bool| if yes { 1.0 } else { 0.0 };
         let slow = pace.walk * 1.15;
@@ -53,18 +51,17 @@ impl Motion {
         ease(&mut self.swim, is(player.doing == Doing::Swim), 6.0);
         ease(&mut self.ahead, (player.speed / pace.stroke(false)).clamp(0.0, 1.0), 5.0);
         self.stroke = (self.stroke + dt * (0.55 + 0.5 * self.ahead)).fract();
-        if let Doing::Sit { log } = player.doing {
-            self.seat = if log { SEAT } else { 0.0 };
+        if let Doing::Sit { seat } = player.doing {
+            self.seat = if seat { high } else { 0.0 };
         }
         self.face = self.face.toward(mood(player).face(), 1.0 - (-9.0 * dt).exp());
     }
 
-    /// How strongly it paddles, from 0, on land, to 1, and how far up the swell lifts it.
-    pub fn afloat(&self, time: f32) -> (f32, f32) {
+    pub(crate) fn afloat(&self, time: f32) -> (f32, f32) {
         (self.swim * (0.45 + 0.55 * self.ahead), self.swim * 0.018 * (time * 2.1).sin())
     }
 
-    pub fn pose(&self, worn: &Worn, player: &Player, time: f32) -> (PlushRigPose, Look) {
+    pub(crate) fn pose(&self, worn: &Worn, player: &Player, time: f32) -> (PlushRigPose, Look) {
         let (shape, stride) = (&worn.shape, &worn.stride);
         let mut pose = activity_pose(Activity::Idle, Expression::Neutral, (time * 0.22).fract());
         pose = stride.pose(&pose, player.walked, self.walk);

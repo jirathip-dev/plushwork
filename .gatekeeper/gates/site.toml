@@ -3,4 +3,4 @@ fix = "fix the build error or failing test the log names; run it alone with npm 
 run = "npm test"
 budget_secs = 90
 setup = ["node"]
-paths = ["site/**", "demos/**", "tests/**", "package.json", "package-lock.json", "tsconfig.json", "tsconfig.browser.json", ".gatekeeper/gates/site.toml"]
+paths = ["site/**", "stage/**", "demos/**", "tests/**", "package.json", "package-lock.json", "tsconfig.json", "tsconfig.browser.json", ".gatekeeper/gates/site.toml"]

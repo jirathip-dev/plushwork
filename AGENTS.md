@@ -13,9 +13,9 @@ A static site. `site/build/main.ts` gathers the folders below, writes the pages 
 | A demo | a folder in `demos` whose `demo.ts` exports `demo`. It gets its own address and a card on the first page | `sewing-table` |
 | A page | a folder in `site/pages` whose `page.ts` exports `page` | `loomwork` |
 | A look or code for either | `style.css` or `client.ts` in the same folder. The build finds them | `sewing-table` |
-| A toy on the sewing table | a folder in `demos/sewing-table/toys` with a `toy.json`, then `npm run refresh` for the rest | `knitted` |
-| A fabric on the sewing table | a file in `demos/sewing-table/fabrics` named like the constant of `Fabric` in Plush | `velvet.json` |
-| An outfit | a folder in `demos/sewing-table/outfits` with an `outfit.json`, and one of the same name inside each toy | `gown` |
+| A character | a folder in `stage/cast/toys` with a `toy.json`, then `npm run refresh` for the rest | `knitted` |
+| A fabric | a file in `stage/cast/fabrics` named like the constant of `Fabric` in Plush | `velvet.json` |
+| An outfit | a folder in `stage/cast/outfits` with an `outfit.json`, and one of the same name inside each toy | `gown` |
 | A live part for a demo | a crate in its `live` folder, named like the demo. The page finds it at `live/live.js` | `sewing-table` |
 | A file served as it is | `site/public/` | `icon.svg` |
 
@@ -24,7 +24,9 @@ A static site. `site/build/main.ts` gathers the folders below, writes the pages 
 | `site/kit` | markup, entry types, reading facts | nothing |
 | `site/facts` | names and addresses of the projects | nothing |
 | `site/shell` | the document around a page, shared style | kit, facts |
-| `site/pages`, `demos` | the entries | kit, facts |
+| `stage` | what live demos share: the characters (`cast`), the page's controls (`page`), and the Rust that sews, walks and films them (`live`) | kit, facts |
+| `site/pages` | the pages | kit, facts |
+| `demos` | the demos, each on its own | stage, kit, facts |
 | `site/build` | gathers entries and writes files | kit, shell |
 
 What the fields of an entry mean (`site/kit/entry.ts`):
@@ -46,12 +48,13 @@ Its public name is Loomwork. Its repo and crates are still called Loom. When the
 1. Change `code` in `site/facts/projects.ts`. Links, crate names and commands follow, and the note about the old name goes.
 2. Run `npm run refresh` with a Plush checkout that uses the new crate names, since the patterns shown import them.
 3. Change the `package` names and addresses in the root `Cargo.toml`, the address in `deny.toml` and the first
-   line of `demos/sewing-table/live/src/lib.rs`. All other Rust code here uses names of our own, such as `engine-render`.
+   line of `stage/live/src/lib.rs`. All other Rust code here uses names of our own, such as `engine-render`.
 
 ## The live island
 
-`demos/sewing-table/live` sews the same `pattern.rs` files the page shows, so page and island cannot differ. `build.rs` lists
-the folders. The page calls the functions in `talk.rs` and `start.rs`, and `island.ts` is the only TypeScript that knows them.
+`stage/live` sews the same `pattern.rs` files the page shows, so page and island cannot differ. Its `build.rs` lists the
+folders. A demo's own crate holds its land, which is an `impl Land`, and what happens there. The page calls the functions in
+`talk.rs` and the demo's `start`, and `stage/page/live.ts` is the only TypeScript that knows them.
 
 - `npm run live` needs the `wasm-bindgen` command at the version `Cargo.toml` pins, and `wasm-opt`. Set `LIVE_JOBS` to build
   with fewer cores. Without it the site still builds, and the page keeps its pictures.

@@ -17,7 +17,7 @@ function write(file: string, sheet: Omit<Sheet, "styles" | "scripts">, folders: 
 
 rmSync(OUT, { recursive: true, force: true });
 cpSync(new URL("site/public/", ROOT), OUT, { recursive: true });
-for (const dir of ["site/shell/", "site/pages/", "demos/"]) {
+for (const dir of ["site/shell/", "site/pages/", "stage/", "demos/"]) {
   const filter = (from: string) => (statSync(from).isDirectory() ? !from.endsWith("/live") : SERVED.test(from));
   cpSync(new URL(dir, ROOT), new URL(dir, OUT), { recursive: true, filter });
 }

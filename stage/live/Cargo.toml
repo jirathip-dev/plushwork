@@ -1,0 +1,22 @@
+[package]
+name = "stage"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+engine-app.workspace = true
+engine-procgen.workspace = true
+engine-render.workspace = true
+plush-pose.workspace = true
+plush-sewn.workspace = true
+plushspec.workspace = true
+wasm-bindgen.workspace = true
+
+[lints]
+workspace = true

@@ -1,5 +1,5 @@
 [workspace]
-members = ["demos/*/live"]
+members = ["stage/live", "demos/*/live"]
 resolver = "3"
 
 [workspace.package]
@@ -16,6 +16,7 @@ engine-render = { package = "loom-render", git = "https://github.com/jirathip-de
 plush-pose = { package = "plush-loom", git = "https://github.com/jirathip-dev/plush", rev = "d2325ec6952f97efd93b5bef09ae9963c7955216", version = "0.1.0" }
 plush-sewn = { git = "https://github.com/jirathip-dev/plush", rev = "d2325ec6952f97efd93b5bef09ae9963c7955216", version = "0.1.0" }
 plushspec = { git = "https://github.com/jirathip-dev/plush", rev = "d2325ec6952f97efd93b5bef09ae9963c7955216", version = "0.1.0" }
+stage = { path = "stage/live", version = "0.0.0" }
 wasm-bindgen = "=0.2.130"
 
 [workspace.lints.rust]

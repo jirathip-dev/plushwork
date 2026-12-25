@@ -18,8 +18,7 @@ fn found<T: Copy>(list: &[(&str, T)], name: &str) -> Option<T> {
 }
 
 impl Order {
-    /// The toy and outfit to sew, or nothing if there is no such toy.
-    pub fn filled(&self) -> Option<(Pattern, Outfit)> {
+    pub(crate) fn filled(&self) -> Option<(Pattern, Outfit)> {
         let pattern = found(TOYS, &self.toy)?();
         let outfit = found(OUTFITS, &self.outfit).map_or_else(Outfit::default, |outfit| outfit());
         let dye = self.dye.map(plush_sewn::dye);

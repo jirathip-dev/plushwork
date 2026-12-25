@@ -3,4 +3,4 @@ fix = "fix the build error the log names; run it alone with npm run live:check"
 run = "npm run live:check"
 budget_secs = 300
 setup = ["rust", "node"]
-paths = ["demos/*/live/**", "demos/**/pattern.rs", "demos/*/fabrics/**", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "package.json", ".gatekeeper/gates/live.toml"]
+paths = ["stage/live/**", "stage/cast/**", "demos/*/live/**", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "package.json", ".gatekeeper/gates/live.toml"]

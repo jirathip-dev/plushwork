@@ -33,12 +33,12 @@ fn patterns(out: &mut String, dir: &Path, kind: &str) -> Result<(), Box<dyn Erro
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let table = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?).join("..").canonicalize()?;
+    let cast = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?).join("../cast").canonicalize()?;
     let mut out = String::new();
-    patterns(&mut out, &table.join("toys"), "toy")?;
-    patterns(&mut out, &table.join("outfits"), "outfit")?;
+    patterns(&mut out, &cast.join("toys"), "toy")?;
+    patterns(&mut out, &cast.join("outfits"), "outfit")?;
     writeln!(out, "pub const FABRICS: &[(&str, Fabric)] = &[")?;
-    for (name, _) in named(&table.join("fabrics"))? {
+    for (name, _) in named(&cast.join("fabrics"))? {
         writeln!(out, "    ({name:?}, Fabric::{}),", name.to_uppercase())?;
     }
     writeln!(out, "];")?;

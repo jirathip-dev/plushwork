@@ -1,10 +1,17 @@
 import { plush } from "../../site/facts/projects.ts";
 import type { Demo } from "../../site/kit/entry.ts";
 import { type Html, html } from "../../site/kit/html.ts";
-import { DYES, FIRST, VIEWS, described, poster } from "./look.ts";
-import { type Fabric, type Outfit, type Toy, cost, fabrics, fits, outfits, toys } from "./stock.ts";
+import { CAST, DYES, FIRST, VIEWS, described } from "../../stage/cast/look.ts";
+import { type Fabric, type Outfit, type Toy, cost, fabrics, fits, outfits, toys } from "../../stage/cast/stock.ts";
+import { figure } from "../../stage/page/figure.ts";
+import { poster } from "./poster.ts";
 
-const HOME = "/demos/sewing-table/";
+const HERE = {
+  label: "The island. Arrow keys walk, Shift runs, Space jumps, Escape goes back.",
+  start: "Start the live island",
+  keys: "Click the ground or the sea, or use W A S D, to walk and swim. Shift runs, Space jumps, and dragging looks around.",
+  taps: "Tap the ground to walk or the sea to swim. Drag any way to look around, even while walking.",
+};
 
 const hidden = (is: boolean) => (is ? html` hidden` : "");
 const count = (n: number) => n.toLocaleString("en-US");
@@ -21,7 +28,7 @@ function row(name: string, buttons: readonly Html[], only: "live" | "pictures" |
 
 function toyButton(toy: Toy): Html {
   const { id, name, trim, wears, fabric, colour } = toy;
-  const face = html`<img class="face" src="${HOME}toys/${id}/thumb.jpg" alt="" width="40" height="40">${name}`;
+  const face = html`<img class="face" src="${CAST}toys/${id}/thumb.jpg" alt="" width="40" height="40">${name}`;
   const facts = html` data-name="${name}" data-trim="${trim}" data-wears="${wears}" data-fabric="${fabric}" data-colour="${colour}"`;
   return pick("toy", id, id === FIRST.toy, face, facts);
 }
@@ -62,20 +69,6 @@ SEWN_OUT=out cargo run -p plush-sewn \\
   --example pictures -- <span id="asked">${toy}</span></pre>`;
 }
 
-function stage(alt: string): Html {
-  const act = (id: string, name: string) => html`<button type="button" data-act="${id}">${name}</button>`;
-  return html`<figure class="stage" id="stage">
-<img id="shot" src="${HOME}${poster(FIRST)}" alt="${alt}" width="1500" height="900">
-<canvas id="live" aria-hidden="true"></canvas>
-<div id="touch" tabindex="-1" role="application" aria-label="The island. Arrow keys walk, Shift runs, Space jumps, Escape goes back." hidden></div>
-<p id="note" role="status"></p>
-<div class="moves" id="moves" hidden><button type="button" id="walk">Walk</button><span class="row" id="acts" hidden>${act("jump", "Jump")}${act("wave", "Wave")}${act("sit", "Sit")}</span></div>
-<button type="button" id="begin" hidden>Start the live island</button>
-</figure>
-<p id="how" hidden><span class="keys">Click the ground or the sea, or use W A S D, to walk and swim. Shift runs, Space jumps, and dragging looks around.</span><span class="taps">Tap the ground to walk or the sea to swim. Drag any way to look around, even while walking.</span></p>
-<p id="flat" hidden>These are pictures. To walk around, open this page in a browser with WebGPU, such as a recent Chrome, Edge or Safari.</p>`;
-}
-
 const fabricButton = (first: Toy) => (fabric: Fabric) => pick("fabric", fabric.id, fabric.id === first.fabric, fabric.name);
 
 function body(): Html {
@@ -86,8 +79,8 @@ function body(): Html {
   if (!toy || !outfit) throw new Error("the first look names a toy or outfit the table does not have");
   const views = Object.entries(VIEWS).map(([id, name]) => pick("view", id, id === FIRST.view, name));
   const fitted = all.flatMap((one) => worn.filter(({ id }) => fits(one, id)).map((other) => costs(one, other)));
-  return html`<section class="wrap" id="table" data-home="${HOME}" data-mode="pictures">
-${stage(described(FIRST.view, toy.name, outfit.words))}
+  return html`<section class="wrap" id="table" data-mode="pictures">
+${figure({ ...HERE, poster: poster(FIRST), alt: described(FIRST.view, toy.name, outfit.words) })}
 ${fitted}<div class="bar">
 ${row("Character", all.map(toyButton))}${row("Outfit", worn.map(outfitButton))}${row("Fabric", fabrics().map(fabricButton(toy)), "live")}${row("Colour", colours(toy), "live")}${row("View", views, "pictures")}</div>
 </section>

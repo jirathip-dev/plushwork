@@ -17,6 +17,7 @@ export interface Shelf {
   readonly wears: (toy: string) => string;
 }
 
+export const CAST = "/stage/cast/";
 export const BARE = "bare";
 export const FIRST: Look = { toy: "knitted", outfit: "gown", fabric: "", dye: "", view: "turn" };
 export const DYES = {
@@ -65,11 +66,7 @@ export function dress(look: Look, outfit: string): Look {
 }
 
 export function picture({ toy, outfit, view }: Pick<Look, "toy" | "outfit" | "view">): string {
-  return view === "face" ? `toys/${toy}/face.jpg` : `toys/${toy}/${outfit}/${view}.jpg`;
-}
-
-export function poster(look: Look): string {
-  return link(look) === link(FIRST) ? "island.jpg" : picture({ ...look, view: "turn" });
+  return `${CAST}toys/${toy}/${view === "face" ? "face" : `${outfit}/${view}`}.jpg`;
 }
 
 export function fitted({ toy, outfit, view }: Look, { wears }: Pick<Shelf, "wears">, live: boolean): string {

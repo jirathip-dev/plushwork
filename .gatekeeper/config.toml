@@ -8,9 +8,10 @@ projects = ["."]
 install = "npm ci --no-audit --no-fund"
 
 [rust.exported]
-"demos/*/toys/*/pattern.rs" = "copied from Plush as it is there, for the page to show and the live demo to sew"
-"demos/*/outfits/*/pattern.rs" = "copied from Plush as it is there, for the page to show and the live demo to sew"
-"demos/*/live/src/**" = "the functions a demo's page calls, through wasm-bindgen"
+"stage/cast/toys/*/pattern.rs" = "copied from Plush as it is there, for the page to show and the live demo to sew"
+"stage/cast/outfits/*/pattern.rs" = "copied from Plush as it is there, for the page to show and the live demo to sew"
+"stage/live/src/talk.rs" = "the functions a demo's page calls, through wasm-bindgen"
+"demos/*/live/src/lib.rs" = "the function that starts a demo, called by its page"
 
 [docs]
 watch = [".gatekeeper/config.toml", "package.json", "Cargo.toml"]

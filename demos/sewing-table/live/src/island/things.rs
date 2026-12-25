@@ -1,34 +1,11 @@
 use engine_render::Vec2;
+use stage::things::{Kind, Thing, thing};
 
-/// Something on the ground that a body walks round.
-#[derive(Clone, Copy, Debug)]
-pub struct Thing {
-    pub kind: Kind,
-    pub at: Vec2,
-    pub turn: f32,
-    pub size: f32,
-}
+pub(crate) const FIRE: Vec2 = Vec2::new(2.3, -1.5);
+pub(crate) const LOG: Vec2 = Vec2::new(3.5, -2.7);
+pub(crate) const SEAT_FACES: f32 = -0.78;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Kind {
-    Pine,
-    Bush,
-    Rock,
-    Log,
-    Fire,
-}
-
-const fn thing(kind: Kind, x: f32, z: f32, turn: f32, size: f32) -> Thing {
-    Thing { kind, at: Vec2::new(x, z), turn, size }
-}
-
-pub const FIRE: Vec2 = Vec2::new(2.3, -1.5);
-pub const LOG: Vec2 = Vec2::new(3.5, -2.7);
-/// How high the log's seat is, and which way whoever sits there looks.
-pub const SEAT: f32 = 0.34;
-pub const SEAT_FACES: f32 = -0.78;
-
-pub const THINGS: [Thing; 17] = [
+pub(crate) const THINGS: [Thing; 17] = [
     thing(Kind::Fire, FIRE.x, FIRE.y, 0.3, 1.0),
     thing(Kind::Log, LOG.x, LOG.y, SEAT_FACES, 1.0),
     thing(Kind::Pine, -1.4, -6.2, 0.4, 1.15),
@@ -48,25 +25,11 @@ pub const THINGS: [Thing; 17] = [
     thing(Kind::Rock, -7.6, -1.6, 4.4, 0.8),
 ];
 
-impl Thing {
-    /// The circles nobody walks into: where, and how wide.
-    pub fn solid(&self) -> impl Iterator<Item = (Vec2, f32)> {
-        let (ends, round): (&[f32], f32) = match self.kind {
-            Kind::Pine => (&[0.0], 0.26),
-            Kind::Bush => (&[0.0], 0.46),
-            Kind::Log => (&[-0.7, -0.35, 0.0, 0.35, 0.7], 0.24),
-            Kind::Rock | Kind::Fire => (&[0.0], 0.52),
-        };
-        let along = Vec2::new(self.turn.cos(), -self.turn.sin());
-        let (at, size) = (self.at, self.size);
-        ends.iter().map(move |end| (at + along * *end * size, round * size))
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::island::ground::{WADE, height};
+    use crate::island::ground::height;
+    use stage::land::WADE;
 
     #[test]
     fn everything_stands_on_dry_land_and_nothing_where_a_toy_is_made() {

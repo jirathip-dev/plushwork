@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DYES, FIRST, type Look, type Shelf, changes, dress, isDye, link, linked, picture, poster, swap } from "../demos/sewing-table/look.ts";
-import { fabrics, outfits, toys } from "../demos/sewing-table/stock.ts";
+import { DYES, FIRST, type Look, type Shelf, changes, dress, isDye, link, linked, picture, swap } from "../stage/cast/look.ts";
+import { fabrics, outfits, toys } from "../stage/cast/stock.ts";
+import { poster } from "../demos/sewing-table/poster.ts";
 
 const look: Look = { toy: "bear", outfit: "gown", fabric: "", dye: "", view: "turn" };
 const shelf: Shelf = {
@@ -43,10 +44,10 @@ test("dressing a toy leaves the close-up, which shows no clothes", () => {
 });
 
 test("each view has its own picture, and only the first look has the island's", () => {
-  assert.equal(picture(look), "toys/bear/gown/turn.jpg");
-  assert.equal(picture({ ...look, view: "face" }), "toys/bear/face.jpg");
-  assert.equal(poster(FIRST), "island.jpg");
-  assert.equal(poster({ ...FIRST, dye: "3a6ea5" }), "toys/knitted/gown/turn.jpg");
+  assert.equal(picture(look), "/stage/cast/toys/bear/gown/turn.jpg");
+  assert.equal(picture({ ...look, view: "face" }), "/stage/cast/toys/bear/face.jpg");
+  assert.equal(poster(FIRST), "/demos/sewing-table/island.jpg");
+  assert.equal(poster({ ...FIRST, dye: "3a6ea5" }), "/stage/cast/toys/knitted/gown/turn.jpg");
 });
 
 test("changes are told the way the pattern writes them", () => {

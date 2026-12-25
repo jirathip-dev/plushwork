@@ -1,7 +1,7 @@
 use engine_procgen::{Bake, MeshData, Sdf};
 use engine_render::{Vec2, Vec3};
 
-use super::things::{Kind, SEAT};
+use crate::things::{Kind, SEAT};
 
 type Colour = [f32; 3];
 
@@ -150,6 +150,7 @@ fn fire() -> MeshData {
 }
 
 /// One flower about a hand high, with white petals to be tinted.
+#[must_use]
 pub fn flower() -> MeshData {
     let petals = move |p: Vec3| {
         let each = (0_u8..5).map(|step| {
@@ -175,7 +176,7 @@ pub fn flower() -> MeshData {
     bake(&Solid { distance, colour }, Vec3::splat(0.12), 0.24, 0.016)
 }
 
-pub fn mesh(kind: Kind) -> MeshData {
+pub(crate) fn mesh(kind: Kind) -> MeshData {
     match kind {
         Kind::Pine => pine(),
         Kind::Bush => bush(),
@@ -185,8 +186,7 @@ pub fn mesh(kind: Kind) -> MeshData {
     }
 }
 
-/// How long leaves grow at a vertex, 0 to 1: only on what is green.
-pub fn leafy(colour: [u8; 4]) -> f32 {
+pub(crate) fn leafy(colour: [u8; 4]) -> f32 {
     let [r, g, b, _] = colour;
     if g > r && g > b { 1.0 } else { 0.0 }
 }

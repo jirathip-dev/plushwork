@@ -1,6 +1,6 @@
-import type { Look } from "./look.ts";
+import type { Look } from "../cast/look.ts";
 
-export interface Island {
+export interface Live {
   default(): Promise<unknown>;
   start(canvas: string): void;
   wear(toy: string, outfit: string, fabric: string, dye: number): void;
@@ -24,22 +24,22 @@ export interface News {
 const PARTS = ["default", "start", "wear", "look", "tap", "steer", "play", "act", "told", "trouble"];
 const SETTLED = 2;
 
-function isIsland(x: unknown): x is Island {
+function isLive(x: unknown): x is Live {
   return typeof x === "object" && x !== null && PARTS.every((part) => typeof Reflect.get(x, part) === "function");
 }
 
-export function sew(island: Island, { toy, outfit, fabric, dye }: Look): void {
-  island.wear(toy, outfit, fabric, dye ? Number.parseInt(dye, 16) : -1);
+export function sew(live: Live, { toy, outfit, fabric, dye }: Look): void {
+  live.wear(toy, outfit, fabric, dye ? Number.parseInt(dye, 16) : -1);
 }
 
-export function news(island: Pick<Island, "told">): News {
-  const [busy = 1, frames = 0, plain = 0, afloat = 0, ...cost] = island.told();
+export function news(live: Pick<Live, "told">): News {
+  const [busy = 1, frames = 0, plain = 0, afloat = 0, ...cost] = live.told();
   return { busy: busy !== 0, shown: frames > SETTLED, plain, afloat: afloat !== 0, cost };
 }
 
-export async function open(canvas: HTMLCanvasElement, look: Look): Promise<Island> {
-  const read: unknown = await import(new URL("live/live.js", import.meta.url).href);
-  if (!isIsland(read)) throw new Error("the live island is not the one this page was written for");
+export async function open(live: string, canvas: HTMLCanvasElement, look: Look): Promise<Live> {
+  const read: unknown = await import(live);
+  if (!isLive(read)) throw new Error("the live part is not the one this page was written for");
   await read.default();
   sew(read, look);
   read.start(canvas.id);

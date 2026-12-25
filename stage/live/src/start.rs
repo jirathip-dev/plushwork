@@ -1,20 +1,17 @@
-use engine_app::{Binds, Gpu};
-use wasm_bindgen::prelude::wasm_bindgen;
+use engine_app::{App, Binds, Gpu};
 
-use crate::demo::Demo;
 use crate::talk;
 
-fn begun(gpu: &mut Gpu) -> Demo {
+fn begun<A>(gpu: &mut Gpu, make: impl FnOnce(&mut Gpu) -> A) -> A {
     let device = gpu.device.wgpu();
     device.set_device_lost_callback(|_, why| talk::fail(&format!("the graphics stopped: {why}")));
     device.on_uncaptured_error(std::sync::Arc::new(|why| talk::fail(&why.to_string())));
-    Demo::new(gpu)
+    make(gpu)
 }
 
-/// Draws the table on the page's canvas with this id. `trouble` says why, if it cannot.
+/// Draws a demo on the page's canvas with this id. `trouble` says why, if it cannot.
 #[cfg(target_family = "wasm")]
-#[wasm_bindgen]
-pub fn start(canvas: &str) {
+pub fn open<A: App + 'static>(canvas: &str, make: impl FnOnce(&mut Gpu) -> A + 'static) {
     use engine_render::wgpu::web_sys::{js_sys::futures::spawn_local, wasm_bindgen::JsCast, window};
     std::panic::set_hook(Box::new(|why| talk::fail(&why.to_string())));
     let page = window().and_then(|window| window.document());
@@ -24,18 +21,17 @@ pub fn start(canvas: &str) {
         return;
     };
     spawn_local(async move {
-        if let Err(why) = engine_app::run_on_canvas(canvas, Binds(Vec::new()), begun).await {
+        if let Err(why) = engine_app::run_on_canvas(canvas, Binds(Vec::new()), |gpu| begun(gpu, make)).await {
             talk::fail(&why.to_string());
         }
     });
 }
 
-/// Opens the table in a window, to work on it without a browser.
+/// Opens a demo in a window, to work on it without a browser.
 #[cfg(not(target_family = "wasm"))]
-#[wasm_bindgen]
-pub fn start(title: &str) {
+pub fn open<A: App + 'static>(title: &str, make: impl FnOnce(&mut Gpu) -> A + 'static) {
     let window = engine_app::WindowSpec { title: title.into(), size: (1240, 744) };
-    if engine_app::run(window, Binds(Vec::new()), begun) != std::process::ExitCode::SUCCESS {
+    if engine_app::run(window, Binds(Vec::new()), |gpu| begun(gpu, make)) != std::process::ExitCode::SUCCESS {
         talk::fail("the window did not open");
     }
 }

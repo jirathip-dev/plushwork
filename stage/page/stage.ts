@@ -1,5 +1,5 @@
-import { type Island, isWay, news, open, sew, sharpness, way } from "./island.ts";
-import type { Look } from "./look.ts";
+import { type Live, isWay, news, open, sew, sharpness, way } from "./live.ts";
+import type { Look } from "../cast/look.ts";
 
 export interface Stage {
   wear(look: Look): void;
@@ -22,7 +22,7 @@ const found = <T extends Element>(id: string, kind: new () => T): T => {
   return one;
 };
 
-function drags(touch: HTMLElement, island: Island, walks: () => boolean): void {
+function drags(touch: HTMLElement, live: Live, walks: () => boolean): void {
   const held = new Map<number, { x: number; y: number; far: number }>();
   touch.addEventListener("pointerdown", ({ pointerId, clientX: x, clientY: y }) => {
     held.set(pointerId, { x, y, far: 0 });
@@ -35,7 +35,7 @@ function drags(touch: HTMLElement, island: Island, walks: () => boolean): void {
     const far = from.far + Math.hypot(across, down);
     held.set(pointerId, { x, y, far });
     const { turn, tilt } = pointerType === "touch" ? TOUCH : { turn: TURN, tilt: TILT };
-    if (far > STILL) island.look((-across / touch.clientWidth) * turn, (down / touch.clientHeight) * tilt);
+    if (far > STILL) live.look((-across / touch.clientWidth) * turn, (down / touch.clientHeight) * tilt);
   });
   touch.addEventListener("pointercancel", ({ pointerId }) => held.delete(pointerId));
   touch.addEventListener("pointerup", ({ pointerId, clientX, clientY }) => {
@@ -43,14 +43,14 @@ function drags(touch: HTMLElement, island: Island, walks: () => boolean): void {
     held.delete(pointerId);
     if (!from || from.far > STILL || !walks()) return;
     const { left, top, width, height } = touch.getBoundingClientRect();
-    island.tap((clientX - left) / width, (clientY - top) / height);
+    live.tap((clientX - left) / width, (clientY - top) / height);
   });
 }
 
-function keys(stage: HTMLElement, island: Island, walks: () => boolean, leave: () => void): () => void {
+function keys(stage: HTMLElement, live: Live, walks: () => boolean, leave: () => void): () => void {
   const held = new Set<string>();
   let hurry = false;
-  const steer = () => island.steer(...way(held), hurry);
+  const steer = () => live.steer(...way(held), hurry);
   const drop = () => {
     held.clear();
     steer();
@@ -60,7 +60,7 @@ function keys(stage: HTMLElement, island: Island, walks: () => boolean, leave: (
     if (!walks() || metaKey || ctrlKey || altKey) return;
     hurry = shiftKey;
     if (code === "Escape") leave();
-    else if (code === "Space" && !(target instanceof HTMLButtonElement)) island.act("jump");
+    else if (code === "Space" && !(target instanceof HTMLButtonElement)) live.act("jump");
     else if (isWay(code)) held.add(code);
     else if (!code.startsWith("Shift")) return;
     event.preventDefault();
@@ -75,13 +75,13 @@ function keys(stage: HTMLElement, island: Island, walks: () => boolean, leave: (
   return drop;
 }
 
-function controls(island: Island): void {
+function controls(live: Live): void {
   const [stage, touch] = [found("stage", HTMLElement), found("touch", HTMLElement)];
   const [walk, acts, how] = [found("walk", HTMLButtonElement), found("acts", HTMLElement), found("how", HTMLElement)];
   let walking = false;
   const turn = (on: boolean) => {
     walking = on;
-    island.play(on);
+    live.play(on);
     touch.classList.toggle("walks", on);
     walk.textContent = on ? "Change" : "Walk";
     [acts.hidden, how.hidden] = [!on, !on];
@@ -89,19 +89,19 @@ function controls(island: Island): void {
     else drop();
   };
   const walks = () => walking;
-  const drop = keys(stage, island, walks, () => {
+  const drop = keys(stage, live, walks, () => {
     turn(false);
     walk.focus({ preventScroll: true });
   });
-  drags(touch, island, walks);
+  drags(touch, live, walks);
   walk.addEventListener("click", () => turn(!walking));
   for (const button of acts.querySelectorAll<HTMLButtonElement>("[data-act]")) {
-    button.addEventListener("click", () => island.act(button.dataset["act"] ?? ""));
+    button.addEventListener("click", () => live.act(button.dataset["act"] ?? ""));
   }
   [touch.hidden, found("moves", HTMLElement).hidden] = [false, false];
 }
 
-export async function raise(first: () => Look, { counted, stopped }: Watcher): Promise<Stage | undefined> {
+export async function raise(from: string, first: () => Look, { counted, stopped }: Watcher): Promise<Stage | undefined> {
   const [stage, canvas] = [found("stage", HTMLElement), found("live", HTMLCanvasElement)];
   const [note, moves] = [found("note", HTMLElement), found("moves", HTMLElement)];
   const acts = moves.querySelectorAll("[data-act]");
@@ -123,9 +123,9 @@ export async function raise(first: () => Look, { counted, stopped }: Watcher): P
     note.textContent = "";
     stopped();
   };
-  const listen = (island: Island) => {
-    if (island.trouble() !== undefined) return stop();
-    const now = news(island);
+  const listen = (live: Live) => {
+    if (live.trouble() !== undefined) return stop();
+    const now = news(live);
     if (now.plain !== plain) {
       plain = now.plain;
       size();
@@ -137,22 +137,22 @@ export async function raise(first: () => Look, { counted, stopped }: Watcher): P
       if (!shown) {
         shown = true;
         canvas.classList.add("shown");
-        controls(island);
-        island.act("wave");
+        controls(live);
+        live.act("wave");
       }
     } else if (now.busy && !busy) note.textContent = "Sewing…";
     busy = now.busy || !now.shown;
-    setTimeout(listen, EVERY, island);
+    setTimeout(listen, EVERY, live);
   };
 
   watching.observe(stage);
   size();
   note.textContent = "Setting up the island…";
   try {
-    const island = await open(canvas, first());
-    sew(island, first());
-    listen(island);
-    return { wear: (look) => sew(island, look) };
+    const live = await open(from, canvas, first());
+    sew(live, first());
+    listen(live);
+    return { wear: (look) => sew(live, look) };
   } catch {
     stop();
     return undefined;

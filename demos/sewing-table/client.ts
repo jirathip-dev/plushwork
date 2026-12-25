@@ -1,5 +1,6 @@
-import { type Look, FIRST, type Shelf, changes, described, dress, fitted, isView, link, linked, picture, poster, swap } from "./look.ts";
-import { type Stage, raise } from "./stage.ts";
+import { type Look, FIRST, type Shelf, changes, described, dress, fitted, isView, link, linked, picture, swap } from "../../stage/cast/look.ts";
+import { type Stage, raise } from "../../stage/page/stage.ts";
+import { poster } from "./poster.ts";
 
 type Tab = "toy" | "outfit";
 
@@ -42,7 +43,7 @@ async function show(alt: string): Promise<void> {
   asked += 1;
   const mine = asked;
   const next = new Image();
-  next.src = `${table?.dataset["home"] ?? ""}${live ? poster(look) : picture(look)}`;
+  next.src = live ? poster(look) : picture(look);
   await Promise.allSettled([next.decode()]);
   if (mine !== asked || !shot) return;
   shot.src = next.src;
@@ -141,7 +142,7 @@ function flat(): void {
 async function start(): Promise<void> {
   if (begin) begin.hidden = true;
   mode(true);
-  stage = await raise(() => look, { counted, stopped: flat });
+  stage = await raise(new URL("live/live.js", import.meta.url).href, () => look, { counted, stopped: flat });
 }
 
 function wantsLess(): boolean {

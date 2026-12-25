@@ -12,11 +12,8 @@ doctest = false
 
 [dependencies]
 engine-app.workspace = true
-engine-procgen.workspace = true
 engine-render.workspace = true
-plush-pose.workspace = true
-plush-sewn.workspace = true
-plushspec.workspace = true
+stage.workspace = true
 wasm-bindgen.workspace = true
 
 [lints]

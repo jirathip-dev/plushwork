@@ -10,7 +10,7 @@
     "build": "node site/build/main.ts && tsc -p tsconfig.browser.json",
     "test": "npm run build && node --test 'tests/*.test.ts'",
     "dev": "npm run build && wrangler pages dev _site",
-    "refresh": "node demos/sewing-table/refresh.ts",
+    "refresh": "node stage/cast/refresh.ts",
     "deploy": "npm run live && npm run build && wrangler pages deploy _site --project-name plushwork --branch main"
   },
   "devDependencies": {

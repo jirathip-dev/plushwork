@@ -7,9 +7,8 @@ use crate::play::Act;
 use crate::stock::Order;
 use crate::tailor::Cost;
 
-/// What the page asked for since the last frame, and what it holds down.
 #[derive(Clone, Debug, Default)]
-pub struct Heard {
+pub(crate) struct Heard {
     pub order: Option<Order>,
     pub turn: Vec2,
     pub tap: Option<Vec2>,
@@ -34,14 +33,14 @@ thread_local! {
     static TOLD: RefCell<Told> = RefCell::default();
 }
 
-pub fn hear() -> Heard {
+pub(crate) fn hear() -> Heard {
     HEARD.with_borrow_mut(|heard| {
         let (stick, hurry, playing) = (heard.stick, heard.hurry, heard.playing);
         std::mem::replace(heard, Heard { stick, hurry, playing, ..Heard::default() })
     })
 }
 
-pub fn tell(busy: bool, cost: Option<Cost>, plain: u8, afloat: bool) {
+pub(crate) fn tell(busy: bool, cost: Option<Cost>, plain: u8, afloat: bool) {
     TOLD.with_borrow_mut(|told| {
         let asked = HEARD.with_borrow(|heard| heard.order.is_some());
         (told.busy, told.cost, told.plain, told.afloat) = (busy || asked, cost, plain, afloat);
@@ -49,7 +48,7 @@ pub fn tell(busy: bool, cost: Option<Cost>, plain: u8, afloat: bool) {
     });
 }
 
-pub fn fail(why: &str) {
+pub(crate) fn fail(why: &str) {
     TOLD.with_borrow_mut(|told| {
         told.failed.get_or_insert_with(|| why.to_owned());
     });
