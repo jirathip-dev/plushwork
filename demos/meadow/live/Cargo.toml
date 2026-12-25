@@ -1,0 +1,22 @@
+[package]
+name = "meadow"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+engine-app.workspace = true
+engine-render.workspace = true
+plush-animalese.workspace = true
+plushspec.workspace = true
+stage.workspace = true
+wasm-bindgen.workspace = true
+
+[lints]
+workspace = true

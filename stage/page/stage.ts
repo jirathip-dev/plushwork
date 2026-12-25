@@ -77,28 +77,31 @@ function keys(stage: HTMLElement, live: Live, walks: () => boolean, leave: () =>
 
 function controls(live: Live): void {
   const [stage, touch] = [found("stage", HTMLElement), found("touch", HTMLElement)];
-  const [walk, acts, how] = [found("walk", HTMLButtonElement), found("acts", HTMLElement), found("how", HTMLElement)];
+  const [acts, how] = [found("acts", HTMLElement), found("how", HTMLElement)];
+  const walk = document.querySelector<HTMLButtonElement>("#walk");
   let walking = false;
   const turn = (on: boolean) => {
     walking = on;
     live.play(on);
     touch.classList.toggle("walks", on);
-    walk.textContent = on ? "Change" : "Walk";
+    if (walk) walk.textContent = on ? "Change" : "Walk";
     [acts.hidden, how.hidden] = [!on, !on];
     if (on) touch.focus({ preventScroll: true });
     else drop();
   };
   const walks = () => walking;
   const drop = keys(stage, live, walks, () => {
+    if (!walk) return touch.blur();
     turn(false);
     walk.focus({ preventScroll: true });
   });
   drags(touch, live, walks);
-  walk.addEventListener("click", () => turn(!walking));
+  walk?.addEventListener("click", () => turn(!walking));
   for (const button of acts.querySelectorAll<HTMLButtonElement>("[data-act]")) {
     button.addEventListener("click", () => live.act(button.dataset["act"] ?? ""));
   }
   [touch.hidden, found("moves", HTMLElement).hidden] = [false, false];
+  if (!walk) turn(true);
 }
 
 export async function raise(from: string, first: () => Look, { counted, stopped }: Watcher): Promise<Stage | undefined> {
@@ -147,7 +150,7 @@ export async function raise(from: string, first: () => Look, { counted, stopped 
 
   watching.observe(stage);
   size();
-  note.textContent = "Setting up the island…";
+  note.textContent = note.dataset["wait"] ?? "";
   try {
     const live = await open(from, canvas, first());
     sew(live, first());

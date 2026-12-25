@@ -17,6 +17,8 @@ const PLAINEST: u8 = 3;
 pub struct Visit {
     pub actor: Actor,
     pub time: f32,
+    /// Whether the demo still gets ready, so the page keeps its picture.
+    pub waits: bool,
     camera: Camera,
     slow: f32,
     plain: u8,
@@ -39,7 +41,7 @@ fn met(land: &impl Land, reach: f32, ray: Ray) -> Option<Vec2> {
 impl Visit {
     pub fn new(land: &impl Land, at: Vec2, facing: f32) -> Self {
         let actor = Actor::new(land, at, facing);
-        Self { camera: Camera::new(&actor.player), actor, time: 0.0, slow: 0.0, plain: 0 }
+        Self { camera: Camera::new(&actor.player), actor, time: 0.0, waits: false, slow: 0.0, plain: 0 }
     }
 
     /// Takes in what the page asked for and lets a frame's time pass. `reach` is how far out the land goes.
@@ -55,7 +57,8 @@ impl Visit {
         self.camera.play(heard.playing);
         self.camera.turn(heard.turn);
         let goal = heard.tap.and_then(|tap| tapped(land, reach, &self.camera.eye(aspect), tap, screen));
-        let wish = Wish { stick: self.camera.steer(heard.stick), hurry: heard.hurry, goal, act: heard.act };
+        let wish =
+            Wish { stick: self.camera.steer(heard.stick), hurry: heard.hurry, goal, act: heard.act, watch: None };
         self.actor.step(land, &wish, dt);
         self.camera.step(land, &self.actor.player, self.actor.tall(), aspect, dt);
         (self.camera.eye(aspect), dt)
@@ -88,7 +91,7 @@ impl Visit {
         let drawn = gpu.render_ahead(scene);
         let tailor = &self.actor.tailor;
         let cost = tailor.worn.as_ref().map(|worn| worn.cost);
-        talk::tell(tailor.busy(), cost, self.plain, self.actor.player.doing == Doing::Swim);
+        talk::tell(tailor.busy() || self.waits, cost, self.plain, self.actor.player.doing == Doing::Swim);
         if let Err(why) = drawn {
             talk::fail(&why.to_string());
             return Next::Quit;

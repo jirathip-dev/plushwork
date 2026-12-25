@@ -1,4 +1,5 @@
 import { type Look, FIRST, type Shelf, changes, described, dress, fitted, isView, link, linked, picture, swap } from "../../stage/cast/look.ts";
+import { begin } from "../../stage/page/begin.ts";
 import { type Stage, raise } from "../../stage/page/stage.ts";
 import { poster } from "./poster.ts";
 
@@ -7,7 +8,7 @@ type Tab = "toy" | "outfit";
 const table = document.querySelector<HTMLElement>("#table");
 const shot = document.querySelector<HTMLImageElement>("#shot");
 const commands = document.querySelector<HTMLElement>("#commands");
-const begin = document.querySelector<HTMLButtonElement>("#begin");
+const go = document.querySelector<HTMLAnchorElement>("#go");
 const mix = document.querySelector<HTMLInputElement>("#mix");
 const changed = document.querySelector<HTMLElement>("#changes");
 const buttons = [...document.querySelectorAll<HTMLButtonElement>("button[data-pick]")];
@@ -66,6 +67,7 @@ function draw(): void {
   const toy = facts(look.toy);
   const outfit = button("outfit", look.outfit)?.dataset ?? {};
   press(toy);
+  if (go) go.hash = link(look);
   tint(outfit, toy["trim"] ?? "");
   only("cost", `${look.toy}-${fitted(look, shelf, live)}`);
   only("pattern", tab === "toy" ? `toy-${look.toy}` : `outfit-${look.outfit}`);
@@ -140,27 +142,12 @@ function flat(): void {
 }
 
 async function start(): Promise<void> {
-  if (begin) begin.hidden = true;
   mode(true);
   stage = await raise(new URL("live/live.js", import.meta.url).href, () => look, { counted, stopped: flat });
 }
 
-function wantsLess(): boolean {
-  const line: unknown = Reflect.get(navigator, "connection");
-  const saves = typeof line === "object" && line !== null && Reflect.get(line, "saveData") === true;
-  return saves || matchMedia("(prefers-reduced-motion: reduce)").matches || matchMedia("(prefers-reduced-data: reduce)").matches;
-}
-
-if (!("gpu" in navigator)) flat();
-else if (wantsLess()) {
-  mode(false);
-  if (begin) begin.hidden = false;
-  begin?.addEventListener("click", () => void start());
-} else {
-  mode(true);
-  if (document.readyState === "complete") void start();
-  else addEventListener("load", () => void start(), { once: true });
-}
+if ("gpu" in navigator) mode(true);
+begin({ start: () => void start(), ask: () => mode(false), never: flat });
 
 document.querySelector("#copy")?.addEventListener("click", async (event) => {
   const b = event.currentTarget;

@@ -9,6 +9,8 @@ use plush_sewn::Fabric;
 use crate::shapes::{leafy, mesh};
 use crate::things::{Kind, Thing};
 
+const AROUND: u16 = 96;
+
 struct Group {
     mesh: MeshId,
     coat: Option<CoatId>,
@@ -35,15 +37,9 @@ pub fn felt(gpu: &mut Gpu) -> MaterialId {
     })
 }
 
-pub fn water(gpu: &mut Gpu) -> MaterialId {
-    gpu.water(&Water {
-        shallow: [0.16, 0.52, 0.50],
-        deep: [0.02, 0.13, 0.24],
-        foam: [0.92, 0.95, 0.94],
-        wave_scale: 1.5,
-        wave_speed: 0.55,
-        clarity: 0.6,
-    })
+/// Slow water in these colours, near the shore and far from it.
+pub fn water(gpu: &mut Gpu, shallow: [f32; 3], deep: [f32; 3]) -> MaterialId {
+    gpu.water(&Water { shallow, deep, foam: [0.92, 0.95, 0.94], wave_scale: 1.5, wave_speed: 0.55, clarity: 0.6 })
 }
 
 /// A share from 0 to 1 as a colour counts it.
@@ -65,7 +61,13 @@ pub fn vertices(mesh: &MeshData) -> Vec<Vertex> {
     spots.map(spot).collect()
 }
 
-fn group(gpu: &mut Gpu, things: &[Thing], kind: Kind, height: impl Fn(Vec2) -> f32) -> Option<Group> {
+fn group(
+    gpu: &mut Gpu,
+    things: &[Thing],
+    kind: Kind,
+    height: impl Fn(Vec2) -> f32,
+    paint: impl Fn([u8; 4]) -> [u8; 4],
+) -> Option<Group> {
     let own = things.iter().filter(|thing| thing.kind == kind);
     let at = own.map(|thing| {
         let sunk = if kind == Kind::Rock { 0.08 } else { 0.0 };
@@ -78,9 +80,10 @@ fn group(gpu: &mut Gpu, things: &[Thing], kind: Kind, height: impl Fn(Vec2) -> f
     if at.is_empty() {
         return None;
     }
-    let mesh = mesh(kind);
-    let spots = vertices(&mesh);
+    let mut mesh = mesh(kind);
     let leaves: Vec<f32> = mesh.colour.iter().map(|colour| leafy(*colour)).collect();
+    mesh.colour.iter_mut().for_each(|colour| *colour = paint(*colour));
+    let spots = vertices(&mesh);
     let leaf = Coat { length: 0.085, width: 0.016, curl: 0.5, lean: 0.55, density: 1500.0, seed: 3 };
     let green = matches!(kind, Kind::Pine | Kind::Bush);
     let coat = green.then(|| gpu.coat(&leaf, &leaf.roots(&spots, &mesh.index, &leaves)));
@@ -88,21 +91,65 @@ fn group(gpu: &mut Gpu, things: &[Thing], kind: Kind, height: impl Fn(Vec2) -> f
 }
 
 impl Props {
-    pub fn new(gpu: &mut Gpu, cloth: MaterialId, things: &[Thing], height: impl Fn(Vec2) -> f32) -> Self {
+    /// `height` says how high the ground is under each thing, and `paint` may change its colours.
+    pub fn new(
+        gpu: &mut Gpu,
+        cloth: MaterialId,
+        things: &[Thing],
+        height: impl Fn(Vec2) -> f32,
+        paint: impl Fn([u8; 4]) -> [u8; 4],
+    ) -> Self {
         let kinds = [Kind::Pine, Kind::Bush, Kind::Rock, Kind::Log, Kind::Fire];
-        let groups = kinds.into_iter().filter_map(|kind| group(gpu, things, kind, &height));
+        let groups = kinds.into_iter().filter_map(|kind| group(gpu, things, kind, &height, &paint));
         Self { cloth, groups: groups.collect() }
     }
 
-    pub fn draw(&self, scene: &mut Scene) {
+    /// Draws each thing with its colours multiplied by `tint` for its place, and leaves out those without one.
+    pub fn draw(&self, scene: &mut Scene, tint: impl Fn(Vec2) -> Option<[f32; 3]>) {
         for group in &self.groups {
+            let tinted = |one: &Instance| {
+                let [r, g, b] = tint(Vec2::new(one.place.w_axis.x, one.place.w_axis.z))?;
+                let [own_r, own_g, own_b, clear] = one.tint;
+                Some(Instance { tint: [own_r * r, own_g * g, own_b * b, clear], ..*one })
+            };
+            let at: Vec<Instance> = group.at.iter().filter_map(tinted).collect();
             if let Some(coat) = group.coat {
-                group.at.iter().for_each(|at| scene.figure(furry(group.mesh, self.cloth, coat, *at)));
-            } else {
-                scene.draw(group.mesh, self.cloth, &group.at);
+                for one in at {
+                    scene.figure(furry(group.mesh, self.cloth, coat, one));
+                }
+            } else if !at.is_empty() {
+                scene.draw(group.mesh, self.cloth, &at);
             }
         }
     }
+}
+
+/// The surface of still water at height 0: rings of corners around `middle`, clear where `height` is deep and white at the shore.
+pub fn pool(middle: Vec2, rings: &[f32], height: impl Fn(Vec2) -> f32) -> (Vec<Vertex>, Vec<u32>) {
+    let (mut spots, mut corners) = (Vec::new(), Vec::new());
+    let wide = u32::from(AROUND) + 1;
+    let last = rings.len().saturating_sub(1);
+    for ((ring, far), at_ring) in (0_u32..).zip(rings).zip(0_usize..) {
+        for step in 0..=AROUND {
+            let at = middle + Vec2::from_angle(f32::from(step) / f32::from(AROUND) * std::f32::consts::TAU) * *far;
+            let deep = height(at);
+            let shallow = 1.0 + deep.min(0.0) * 1.5;
+            let foam = if deep > -0.05 { 0.92 } else { shallow.clamp(0.0, 1.0) * 0.74 };
+            let colour = [255, 255, 255, byte(foam)];
+            spots.push(Vertex { at: [at.x, 0.0, at.y], normal: [0.0, 1.0, 0.0], uv: at.to_array(), colour });
+            if step < AROUND && at_ring < last {
+                let own = ring * wide + u32::from(step);
+                corners.extend([own, own + 1, own + wide, own + 1, own + wide + 1, own + wide]);
+            }
+        }
+    }
+    (spots, corners)
+}
+
+/// A number from 0 to 1 that looks like chance and is the same every time.
+#[must_use]
+pub fn chance(of: f32) -> f32 {
+    ((of * 12.989).sin() * 43_758.547).fract().abs()
 }
 
 /// A still mesh with fibres on it.

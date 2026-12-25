@@ -1,14 +1,13 @@
 use engine_app::Gpu;
 use engine_render::{Coat, CoatId, Emitter, Instance, Mat4, MaterialId, MeshId, PointLight, Scene, Vec2, Vec3, Vertex};
 use stage::land::Land;
-use stage::props::{Props, byte, felt, furry, vertices, water};
+use stage::props::{Props, byte, chance, felt, furry, pool, vertices, water};
 use stage::shapes::flower;
 
 use super::ground::{Isle, REACH, cover, height};
 use super::things::{FIRE, THINGS};
 
 const CELLS: u16 = 190;
-const AROUND: u16 = 96;
 const RINGS: [f32; 32] = [
     6.0, 6.5, 7.0, 7.4, 7.8, 8.1, 8.4, 8.7, 9.0, 9.3, 9.6, 9.9, 10.2, 10.5, 10.8, 11.2, 11.6, 12.0, 12.5, 13.0, 14.0,
     15.5, 17.0, 20.0, 25.0, 33.0, 45.0, 70.0, 110.0, 180.0, 300.0, 480.0,
@@ -67,36 +66,9 @@ fn land() -> (Vec<Vertex>, Vec<u32>, Vec<f32>) {
     (spots, corners, grows)
 }
 
-fn sea() -> (Vec<Vertex>, Vec<u32>) {
-    let (mut spots, mut corners) = (Vec::new(), Vec::new());
-    let wide = u32::from(AROUND) + 1;
-    for (ring, far) in (0_u32..).zip(RINGS) {
-        for step in 0..=AROUND {
-            let at = Vec2::from_angle(f32::from(step) / f32::from(AROUND) * std::f32::consts::TAU) * far;
-            let shallow = 1.0 + height(at).min(0.0) * 1.5;
-            let foam = if height(at) > -0.05 { 0.92 } else { shallow.clamp(0.0, 1.0) * 0.74 };
-            spots.push(Vertex {
-                at: [at.x, 0.0, at.y],
-                normal: [0.0, 1.0, 0.0],
-                uv: at.to_array(),
-                colour: [255, 255, 255, byte(foam)],
-            });
-            if step < AROUND && far < 480.0 {
-                let own = ring * wide + u32::from(step);
-                corners.extend([own, own + 1, own + wide, own + 1, own + wide + 1, own + wide]);
-            }
-        }
-    }
-    (spots, corners)
-}
-
-fn chance(step: u16) -> f32 {
-    ((f32::from(step) * 12.989).sin() * 43_758.547).fract().abs()
-}
-
 fn bed() -> Vec<Instance> {
     let spots = (0_u16..260).map(|step| {
-        let [x, z, turn, size] = [0, 311, 622, 933].map(|by| chance(step + by));
+        let [x, z, turn, size] = [0, 311, 622, 933].map(|by| chance(f32::from(step + by)));
         (Vec2::new(x - 0.5, z - 0.5) * 17.0, turn * 6.0, 0.8 + size * 0.7, usize::from(step % 4))
     });
     let clear = |at: Vec2| THINGS.iter().all(|thing| at.distance(thing.at) > 0.9 * thing.size);
@@ -116,15 +88,15 @@ impl Island {
         let blade = Coat { length: 0.11, width: 0.017, curl: 0.5, lean: 0.35, density: 680.0, seed: 11 };
         let (spots, corners, grows) = land();
         let grass = gpu.coat(&blade, &blade.roots(&spots, &corners, &grows));
-        let (swell, joins) = sea();
+        let (swell, joins) = pool(Vec2::ZERO, &RINGS, height);
         let petals = flower();
         Self {
             ground: gpu.mesh(&spots, &corners),
             grass,
             sea: gpu.mesh(&swell, &joins),
             cloth,
-            water: water(gpu),
-            props: Props::new(gpu, cloth, &THINGS, height),
+            water: water(gpu, [0.16, 0.52, 0.50], [0.02, 0.13, 0.24]),
+            props: Props::new(gpu, cloth, &THINGS, height, |colour| colour),
             flowers: gpu.mesh(&vertices(&petals), &petals.index),
             bed: bed(),
         }
@@ -133,7 +105,7 @@ impl Island {
     pub fn draw(&self, scene: &mut Scene, time: f32) {
         let still = Instance::new(Mat4::IDENTITY, [1.0; 4]);
         scene.figure(furry(self.ground, self.cloth, self.grass, still));
-        self.props.draw(scene);
+        self.props.draw(scene, |_| Some([1.0; 3]));
         scene.draw(self.flowers, self.cloth, &self.bed);
         scene.draw(self.sea, self.water, &[still]);
         let hearth = Vec3::new(FIRE.x, height(FIRE) + 0.12, FIRE.y);

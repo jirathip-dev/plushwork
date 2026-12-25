@@ -13,6 +13,7 @@ publish = false
 engine-app = { package = "loom-app", git = "https://github.com/jirathip-dev/loom", rev = "2c9b64cef5794e04a1c41e2315af046cd2d437b0", version = "0.0.0" }
 engine-procgen = { package = "loom-procgen", git = "https://github.com/jirathip-dev/loom", rev = "2c9b64cef5794e04a1c41e2315af046cd2d437b0", version = "0.0.0" }
 engine-render = { package = "loom-render", git = "https://github.com/jirathip-dev/loom", rev = "2c9b64cef5794e04a1c41e2315af046cd2d437b0", version = "0.0.0" }
+plush-animalese = { git = "https://github.com/jirathip-dev/plush", rev = "d2325ec6952f97efd93b5bef09ae9963c7955216", version = "0.1.0" }
 plush-pose = { package = "plush-loom", git = "https://github.com/jirathip-dev/plush", rev = "d2325ec6952f97efd93b5bef09ae9963c7955216", version = "0.1.0" }
 plush-sewn = { git = "https://github.com/jirathip-dev/plush", rev = "d2325ec6952f97efd93b5bef09ae9963c7955216", version = "0.1.0" }
 plushspec = { git = "https://github.com/jirathip-dev/plush", rev = "d2325ec6952f97efd93b5bef09ae9963c7955216", version = "0.1.0" }

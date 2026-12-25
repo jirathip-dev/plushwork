@@ -55,7 +55,8 @@ impl Tailor {
         }
     }
 
-    pub(crate) fn busy(&self) -> bool {
+    #[must_use]
+    pub fn busy(&self) -> bool {
         self.job.is_some()
     }
 

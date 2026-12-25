@@ -3,12 +3,14 @@ import type { Demo } from "../../site/kit/entry.ts";
 import { type Html, html } from "../../site/kit/html.ts";
 import { CAST, DYES, FIRST, VIEWS, described } from "../../stage/cast/look.ts";
 import { type Fabric, type Outfit, type Toy, cost, fabrics, fits, outfits, toys } from "../../stage/cast/stock.ts";
-import { figure } from "../../stage/page/figure.ts";
+import { type Words, figure } from "../../stage/page/figure.ts";
 import { poster } from "./poster.ts";
 
-const HERE = {
+const HERE: Omit<Words, "poster" | "alt"> = {
   label: "The island. Arrow keys walk, Shift runs, Space jumps, Escape goes back.",
   start: "Start the live island",
+  wait: "Setting up the island…",
+  walks: "when asked",
   keys: "Click the ground or the sea, or use W A S D, to walk and swim. Shift runs, Space jumps, and dragging looks around.",
   taps: "Tap the ground to walk or the sea to swim. Drag any way to look around, even while walking.",
 };
@@ -81,7 +83,8 @@ function body(): Html {
   const fitted = all.flatMap((one) => worn.filter(({ id }) => fits(one, id)).map((other) => costs(one, other)));
   return html`<section class="wrap" id="table" data-mode="pictures">
 ${figure({ ...HERE, poster: poster(FIRST), alt: described(FIRST.view, toy.name, outfit.words) })}
-${fitted}<div class="bar">
+${fitted}<a class="go" id="go" href="/demos/meadow/" data-only="live">Take it to the meadow</a>
+<div class="bar">
 ${row("Character", all.map(toyButton))}${row("Outfit", worn.map(outfitButton))}${row("Fabric", fabrics().map(fabricButton(toy)), "live")}${row("Colour", colours(toy), "live")}${row("View", views, "pictures")}</div>
 </section>
 <section class="wrap split gap">

@@ -3,6 +3,7 @@
 .costs div{display:flex;gap:8px;align-items:baseline}
 .costs dt{order:2;color:var(--soft)}
 .costs dd{margin:0;font-weight:600;font-size:1.3rem}
+.go{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;padding:6px 18px;border-radius:14px;background:var(--trim);color:var(--ink);font-weight:600;text-decoration:none}
 .bar{display:grid;grid-template-columns:auto 1fr;gap:18px 28px;padding:22px 0 0;align-items:center}
 .bar>span{font-weight:600}
 .face{width:40px;height:40px;border-radius:9px;margin:-2px 0 -2px -6px;background:var(--backdrop)}

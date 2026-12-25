@@ -1,0 +1,10 @@
+.field{position:relative}
+.field .stage{max-height:80vh;max-height:80svh}
+#hint{position:absolute;left:50%;top:26px;transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:12px;background:var(--deep);font-weight:600;text-align:center;pointer-events:none}
+#hint:empty{display:none}
+#mute{position:absolute;right:26px;top:26px}
+@media(max-width:760px){
+  .field .stage{aspect-ratio:3/4;max-height:72svh}
+  #hint{left:20px;top:20px;right:122px;transform:none;padding:8px 12px;text-align:left;font-size:.95rem}
+  #mute{right:20px;top:20px;padding-inline:10px;font-size:.9rem}
+}

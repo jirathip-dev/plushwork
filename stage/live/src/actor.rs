@@ -5,7 +5,7 @@ use crate::land::Land;
 use crate::play::{Pace, Player, Wish};
 use crate::poses::{Motion, pace};
 use crate::props::splash;
-use crate::stock::Order;
+pub use crate::stock::Order;
 use crate::tailor::Tailor;
 
 const POP: f32 = 0.55;
@@ -36,13 +36,20 @@ impl Actor {
         }
     }
 
-    pub(crate) fn sew(&mut self, order: Option<&Order>, gpu: &mut Gpu) {
+    /// Takes a new order, if there is one, and sews one step of the last.
+    pub fn sew(&mut self, order: Option<&Order>, gpu: &mut Gpu) {
         if let Some(order) = order {
             self.tailor.take(order);
         }
         if self.tailor.stitch(gpu) {
             self.popped = 0.0;
         }
+    }
+
+    /// Puts it somewhere else, where it pops up as if just sewn.
+    pub fn appear(&mut self, land: &impl Land, at: Vec2, facing: f32) {
+        self.player = Player::new(land, at, facing);
+        self.popped = 0.0;
     }
 
     pub fn step(&mut self, land: &impl Land, wish: &Wish, dt: f32) {

@@ -183,7 +183,7 @@ fn no_wandering_goes_too_far_out_or_ends_inside_something() {
     for step in 0_u16..400 {
         turn += 2.4 + f32::from(step % 7) * 0.31;
         let act = (step % 9 == 4).then_some(Act::Jump);
-        let wish = Wish { stick: Vec2::from_angle(turn), hurry: step % 3 == 0, goal: None, act };
+        let wish = Wish { stick: Vec2::from_angle(turn), hurry: step % 3 == 0, goal: None, act, watch: None };
         run(&mut player, wish, 1.1).iter().for_each(sound);
     }
 }

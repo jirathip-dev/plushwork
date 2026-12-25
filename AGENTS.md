@@ -61,8 +61,11 @@ folders. A demo's own crate holds its land, which is an `impl Land`, and what ha
 - Plush and this repo must use the same revision of the engine, so move both pins together.
 - The page keeps its pictures if the browser has no WebGPU or the island stops, and asks first if a visitor wants less
   motion or data.
-- `island.jpg` is shown while the island gets ready. After a change to how the island looks, take it again from the running
-  page at 1500 by 900.
+- `island.jpg` and `meadow.jpg` are shown while their land gets ready. After a change to how one looks, take it again from the
+  running page at 1500 by 900.
+- One step of sewing can stop the picture for half a second on a slow phone. Sew what a demo needs while its picture shows,
+  as the meadow does with its plushies.
+- The meadow's sounds are made in its crate (`sound.rs`) as samples, and its `sound.ts` plays them after the first touch.
 
 ## The sewing table's pictures
 

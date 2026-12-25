@@ -41,6 +41,8 @@ pub struct Wish {
     pub hurry: bool,
     pub goal: Option<Vec2>,
     pub act: Option<Act>,
+    /// What to keep looking at on foot, whichever way it walks.
+    pub watch: Option<Vec2>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -247,11 +249,18 @@ impl Player {
         let wanted = if afloat { free.length() * pace.stroke(hurry) } else { way.length() * on_foot };
         self.speed += (wanted - self.speed) * share(if afloat { 3.0 } else { 9.0 }, dt);
         self.settle(land, pace.float);
-        let Some(way) = way.try_normalize() else {
+        let watched = wish.watch.filter(|_| !afloat).and_then(|at| (at - flat(self.at)).try_normalize());
+        if let Some(faces) = watched.or(way.try_normalize()) {
+            self.facing += turned(self.facing, faces.x.atan2(faces.y)) * share(if afloat { 4.5 } else { 11.0 }, dt);
+        }
+        if way == Vec2::ZERO {
             return;
-        };
-        self.facing += turned(self.facing, way.x.atan2(way.y)) * share(if afloat { 4.5 } else { 11.0 }, dt);
+        }
+        let before = self.walked;
         self.go(land, free, pace.float, dt);
+        if watched.is_some() && way.dot(ahead(self.facing)) < 0.0 {
+            self.walked = 2.0 * before - self.walked;
+        }
     }
 
     fn settle(&mut self, land: &impl Land, float: f32) {
