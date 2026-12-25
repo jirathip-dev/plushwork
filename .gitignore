@@ -1,0 +1,9 @@
+node_modules/
+_site/
+.wrangler/
+target*/
+.DS_Store
+.brief.md
+.mcp.lane.json
+CLAUDE.local.md
+.claude/
